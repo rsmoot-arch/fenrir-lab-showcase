@@ -1,75 +1,71 @@
-# Fenrir — an IT/OT cyber range for a simulated frac site
+# Fenrir — an OT &amp; enterprise network lab
 
-Fenrir is a self-built security lab that models a **simulated industrial control system of a
-hydraulic fracturing site, married to a simulated enterprise office environment with a DMZ in
-between** — all running on a single laptop. I built it to learn OT/ICS security hands-on: to
-attack it, defend it, automate it, and document what I find.
+Fenrir is a self-built, end-to-end lab that models an industrial hydraulic-fracturing site — an
+enterprise office, a guarded DMZ, a supervisory command center, and a live process-control fleet,
+all on a single workstation. It is engineered like a production network and defended like a
+critical one, so one build demonstrates **network engineering** and **OT security** side by side.
 
-I come from the plant floor. I work in hydraulic fracturing, so I know how this equipment
-actually behaves — and I rebuilt it in software from scratch (clean-room; no vendor material),
-down to the field-bus protocols, so I could practice securing it the way a real site would be
-secured.
+**▶ Live showcase:** https://rsmoot-arch.github.io/fenrir-lab-showcase/
 
-> This repository is a **portfolio**. It documents the architecture, the asset inventory, the
-> framework mapping, and the attack/defense drills. It contains **no secrets and no proprietary
-> or employer material** — the whole environment is a clean-room simulation.
+> Clean-room simulation — no secrets, and no proprietary or employer material.
 
 ---
 
-## What it demonstrates
+## Two lenses, one build
 
-- **Converged IT + OT network design** with real zoning: Enterprise LAN → DMZ → Command Center
-  → Plant, separated by a firewall that defaults to deny.
-- **Realistic OT internals** — simulated frac pumps and a blender built as containers that
-  behave like real cRIO controllers: sensors speak **J1939 over a CAN bus** inside the
-  container, a control layer runs the logic, and it exposes **Modbus/TCP** up to the SCADA.
-- **A full defensive stack** — an OPNsense firewall with IDS, a Wazuh SIEM with agents on every
-  host, central logging, and encrypted links simulating the wireless radios on a real site.
-- **Infrastructure as code** — the whole fleet is configured and hardened from a Git-controlled
-  Ansible source of truth (users, hardening, backups, SIEM agents, incident-response playbooks).
-- **Attack and defense, documented** — red-team drills (SQL injection, denial of service, more
-  coming) each run end to end: attack → detect (or watch the SIEM miss it) → fix → re-prove,
-  with a write-up for each.
+Fenrir is presented once and read two ways. Most of what it contains counts twice — segmentation
+is a design choice *and* a control; automation is NetOps *and* drift detection; monitoring is
+operations *and* detection.
 
-## The architecture at a glance
+### Network engineering
+- **Routing &amp; switching** — inter-VLAN routing on Cisco IOS (router-on-a-stick), L2 switching, ACLs, static routes, a point-to-point transit link
+- **Segmentation** — VLANs, zoned subnets, an out-of-band management plane
+- **Perimeter** — a multi-leg OPNsense firewall governing WAN / ENT / DMZ / transit / OOB
+- **Encrypted transport** — WireGuard site-to-site tunnels into the plant
+- **Automation &amp; source-of-truth** — NetBox IPAM, Oxidized config versioning, Ansible dynamic inventory, Batfish validation
+- **Monitoring &amp; discovery** — LibreNMS, Netdisco, SNMPv3 over the OOB plane
+- **Services** — DNS, DHCP, internal PKI / CA, FreeIPA identity
 
-```
-  Internet/WAN
-       │
-   [ OPNsense ]  ── firewall · IDS · north-south chokepoint · default deny
-   ┌───┴─────────────────────────────┐
- ENTERPRISE LAN        DMZ            transit
- (office, admin,   (proxy, mail,         │
-  attack box)       SIEM, logs)     [ Cisco OT cell ]  ── router-on-a-stick + L2 switch, VLANs
-                                     ┌────┴─────────────┐
-                               COMMAND CENTER        PLANT
-                               (SCADA, fleet         (pump + blender
-                                control)              controllers)
-```
+### OT &amp; enterprise security
+- **Architecture** — Purdue model, IEC 62443 zones &amp; conduits, control-plane isolation, availability-first categorization
+- **Detection** — Wazuh SIEM / HIDS and a purpose-built OT Modbus IDS watching for unsafe writes
+- **Threat-informed defense** — coverage mapped to MITRE ATT&amp;CK for ICS
+- **Identity &amp; crypto** — FreeIPA, Kerberos, an internal certificate authority, TLS everywhere
+- **Purple team** — a constrained red agent (Loki) vs. a defensive agent (Heimdall) behind a safe-word gate
+- **Governance** — system security plan, threat model, incident response, audit program, asset inventory
+- **Resilience** — chaos / game-day drills: break it on purpose, then recover by hand
 
-Full detail: **[docs/asset-inventory.md](docs/asset-inventory.md)**.
+**Where they meet:** the firewall and router enforce a segmentation design that Batfish then
+*formally proves* (command center and fleet cannot reach each other). NetBox is both the network's
+source-of-truth and the baseline that config drift is measured against. The out-of-band plane is
+clean network hygiene and a monitoring channel that stays up during an incident.
 
-## Contents
+## Architecture at a glance
 
-| Doc | What it is |
-|---|---|
-| [docs/asset-inventory.md](docs/asset-inventory.md) | Every host, zone, address, OS, role, and protocol |
-| [docs/container-internals.md](docs/container-internals.md) | How a simulated pump is built as a container that behaves like a real PLC — J1939 in, Modbus out |
-| [docs/framework-mapping.md](docs/framework-mapping.md) | Fenrir mapped to the Purdue model, IEC 62443 zones/conduits, and MITRE ATT&CK (ICS + Enterprise) |
-| [writeups/01-sql-injection.md](writeups/01-sql-injection.md) | Red→blue drill: a SQL injection the SIEM was blind to, and the detection pipeline that caught it |
-| [writeups/02-denial-of-service.md](writeups/02-denial-of-service.md) | Red→blue drill: a SYN flood that ate 65% of the firewall's state table, and the mitigation that bounded it |
+North-south from the office to the plant floor. Every zone is a separate subnet; crossings are
+mediated by the OPNsense firewall or the OT router's ACLs. The management plane is out-of-band by
+design.
+
+| Zone | Subnet | Segment | Gateway | What lives there |
+|---|---|---|---|---|
+| Enterprise | `10.60.0.0/24` | VMnet3 | OPNsense .1 | Workstation, Ansible control, NetBox, attack box |
+| Industrial DMZ | `10.70.0.0/24` | OPNsense leg | OPNsense .1 | Well-records portal, mail, proxy, Wazuh manager |
+| Command Center | `10.55.2.0/24` | VLAN 55 | OT-R1 .1 | HMIs, Modbus master, OT router &amp; switch |
+| Process Fleet | `10.1.1.0/24` | VLAN 11 | OT-R1 .1 | Pump / blender sims, OT Modbus IDS, PLC over WireGuard |
+| OOB Management | `192.168.56.0/24` | VMnet2 | OPNsense .2 | LibreNMS + Netdisco monitoring plane |
 
 ## Tech stack
 
-VMware Workstation · Cisco Modeling Labs (IOSv / IOSvL2) · OPNsense · Wazuh SIEM · Ansible ·
-Docker · Kali · Rocky / Debian / Ubuntu / Fedora · Modbus/TCP · J1939 / SocketCAN · WireGuard ·
-Squid · Python
+VMware Workstation · Cisco Modeling Labs (IOSv / IOSvL2) · OPNsense · Wazuh SIEM · NetBox ·
+Oxidized · Ansible · Batfish · LibreNMS · Netdisco · WireGuard · FreeIPA · Docker · Kali ·
+Rocky / Debian / Ubuntu / Fedora · Modbus/TCP · J1939 / SocketCAN · Python
 
-## Why I built it
+## About
 
-Most "cyber home labs" are a Kali VM and one vulnerable target. OT security is different: the
-risk is physical, the protocols are industrial, and the hardest part is understanding both the
-network *and* the process. I wanted a range that forced me to learn all of it — so I built the
-site I already know how to run, and then started attacking and defending it.
+Built and maintained by Jason Galt. Fenrir is a working portfolio — production-grade network
+engineering and the security practices a critical environment demands, in a lab that routes,
+filters, monitors, detects, and recovers for real. It is deliberately all-encompassing: the same
+build stands up to a networking interview and a security interview, because it was designed and
+operated as both.
 
-*Built and maintained by Jason Galt.*
+Detailed writeups are being added on a rolling basis.
