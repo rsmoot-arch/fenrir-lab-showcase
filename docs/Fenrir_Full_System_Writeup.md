@@ -69,7 +69,7 @@ Each host is firewalled to its role (firewalld rich-rules or nftables), runs its
 
 **In Fenrir:**
 - **Pump Master** (CMD) is the fleet controller / HMI / C2 and the Modbus **master**; it reaches the field over **WireGuard** (`10.99.0.x`, UDP 51820) — simulating the site radio link.
-- **Pumps host** (`10.1.1.10`) runs 5 containers `pump-50..pump-54` at tunnel addresses `10.1.50.50`–`.54`; each is an engine ECU (CAN bus) + a Modbus controller on port `502`. The PLC logic is `plc.py` (vendor-neutral; renamed from `crio.py`).
+- **Pumps host** (`10.1.1.10`) runs 5 containers `pump-50..pump-54` at tunnel addresses `10.1.50.50`–`.54`; each is an engine ECU (CAN bus) + a Modbus controller on port `502`. The PLC logic is `plc.py` (vendor-neutral).
 - **Blender host** (`10.1.1.11`) runs 8 containers: controller `10.1.51.20`, an inner `172.30.0.0/24` network (suction/discharge hidden behind the controller), backside units `10.1.51.23`–`.26` (boost1, boost2, chem, hydration), and the blender HMI `10.1.51.30`. The controller is `frac_device.py`.
 - **The `10.1.50.x` / `10.1.51.x` addresses exist only inside the encrypted tunnels** — they are not host IPs.
 - **PLC register model (pump unit 50, Modbus/TCP `10.1.50.50:502`):** holding registers `HR_MASTER_HEARTBEAT(0)`, `HR_RUN_CMD(1)`, `HR_RATE_SP(2)`, `HR_PRESS_LIMIT(3)`, `HR_GEAR(4)`, `HR_ESTOP(5)`; input registers for state/rate/discharge/fault. Modbus has **no authentication** — the realism and the risk both live there.
@@ -92,7 +92,7 @@ Each host is firewalled to its role (firewalld rich-rules or nftables), runs its
 - **srv2** is the Ansible control node; the repo `~/fenrir-lab` is the source of truth (Git).
 - The managed hosts have no dedicated management NICs after the VMware/CML migration, so the inventory uses **in-zone IPs** reached over an **OPNsense-mediated management path, scoped to srv2, SSH-only, logged** — i.e. only srv2 (and the OOB box `192.168.56.1`) may cross zones on SSH; everyone else, including ws, is blocked.
 - Roles/playbooks live under `ansible/` — e.g. the `snmpd` role (SNMPv3 across the fleet; passphrases supplied at runtime via `vars_prompt`, never stored), and `ot-modbus-ids.yml` (deploys the OT Modbus IDS — see §9).
-- Inventory groups: `control_room` (pump-master, frac-master), `plant` (pumps, blender), `dmz` (srv, siem), `office` (ws); roll-up group `fenrir`.
+- Inventory groups: `control_room` (pump-master, frac-master), `fleet` (pumps, blender), `dmz` (srv, siem), `office` (ws); roll-up group `fenrir`.
 
 ## 8. The AI stack (the differentiator)
 
@@ -121,7 +121,7 @@ All three run **locally** against a segmented OT network — the uncommon part, 
 - **Access / OOB:** lockout-safe management procedure in `Fenrir_OOB_Management_Runbook.md`; everything management rides the OOB plane or the scoped srv2 path.
 - **Backups / DR:** off-host cold backups of all VMs to external SSD `D:\FenrirDR\`; procedure in `Fenrir_Backup_Recovery_Plan.md`. A backup-freshness alarm and a second off-site target (Google Drive) are planned.
 - **Change management:** the lab's config and code are version-controlled in `~/fenrir-lab`; no secrets in Git (keys/passphrases typed at runtime, never committed).
-- **Clean-room:** no proprietary vendor material; vendor-neutral names (PLC, not cRIO); the pre-release sanitize pass is a hard gate before anything goes public.
+- **Clean-room:** no proprietary vendor material; vendor-neutral names (e.g. PLC); the pre-release sanitize pass is a hard gate before anything goes public.
 
 ## 11. How it fits together (one pass end to end)
 

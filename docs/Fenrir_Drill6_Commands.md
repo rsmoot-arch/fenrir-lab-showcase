@@ -61,7 +61,7 @@ python3 /root/ids.py   # on the Pumps host (root); leave running, then run the a
 # ALERT CONTESTED REGISTER  pump=10.1.50.50 unit=50 PRESS_LIMIT values=[5000, 9500] (two writers) src=10.55.2.20
 # and on the rate-hammer: ALERT CONTESTED REGISTER ... RATE_SP min=.. max=.. reversals=.. (tuned, no ramp false-positives)
 
-# --- E. Mitigation (OT: detection-only on the plant; never auto-block a running pump) ---
+# --- E. Mitigation (OT: detection-only on the fleet; never auto-block a running pump) ---
 #  * REAL fix: an INDEPENDENT HARDWIRED over-pressure trip (DI OVERPRESS_SW + DO KICKOUT) the network can't
 #    move -- the current software HR_PRESS_LIMIT being network-settable IS the vulnerability. (on the PLC-I/O to-do)
 #  * Segmentation + write-allowlist: only the fleet controller writes pump holding regs; safety regs read-only

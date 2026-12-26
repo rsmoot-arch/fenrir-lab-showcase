@@ -96,7 +96,7 @@ _(Automate later with an `*-audit.yml` playbook + Wazuh SCA/CIS.)_
 
 ### 3.10 🟡 Containers — pumps / blender (Docker)
 - **Scope:** running containers vs expected, images/volumes, compose files.
-- **Check for:** **leftover `.bak` compose files** (sanitize ToDo); dangling images/volumes; containers outside the intended set; legacy terms (`cRIO`/`CCC`) in comments/paths (sanitize).
+- **Check for:** **leftover `.bak` compose files** (sanitize ToDo); dangling images/volumes; containers outside the intended set; legacy vendor/employer terms in comments/paths (sanitize).
 - **How (on pumps / blender):** `docker ps -a`, `docker images`, `docker volume ls`, `ls -la` the compose dirs.
 
 ### 3.11 🟡 Certs & keys (cross-cutting)

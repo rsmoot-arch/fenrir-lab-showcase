@@ -21,7 +21,7 @@ operations *and* detection.
 - **Routing &amp; switching** — inter-VLAN routing on Cisco IOS (router-on-a-stick), L2 switching, ACLs, static routes, a point-to-point transit link
 - **Segmentation** — VLANs, zoned subnets, an out-of-band management plane
 - **Perimeter** — a multi-leg OPNsense firewall governing WAN / ENT / DMZ / transit / OOB
-- **Encrypted transport** — WireGuard site-to-site tunnels into the plant
+- **Encrypted transport** — WireGuard site-to-site tunnels into the fleet
 - **Automation &amp; source-of-truth** — NetBox IPAM, Oxidized config versioning, Ansible dynamic inventory, Batfish validation
 - **Monitoring &amp; discovery** — LibreNMS, Netdisco, SNMPv3 over the OOB plane
 - **Services** — DNS, DHCP, internal PKI / CA, FreeIPA identity
@@ -42,7 +42,7 @@ clean network hygiene and a monitoring channel that stays up during an incident.
 
 ## Architecture at a glance
 
-North-south from the office to the plant floor. Every zone is a separate subnet; crossings are
+North-south from the office to the fleet floor. Every zone is a separate subnet; crossings are
 mediated by the OPNsense firewall or the OT router's ACLs. The management plane is out-of-band by
 design.
 

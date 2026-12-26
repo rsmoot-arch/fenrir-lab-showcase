@@ -19,7 +19,7 @@ see it**, **where it may live**, and **what must happen before it moves outward*
 1. **Default to Internal.** Every new artifact is Internal until explicitly cleared.
 2. **Tag up front** anything that is OT-Operational or Sensitive so it is never accidentally shared.
 3. **Promotion is one-way and gated:** Internal → Public-Showcase happens **only** at the pre-release
-   sanitize pass, after the content scrub (real names/models/assets, "CCC", secrets, employer/personal).
+   sanitize pass, after the content scrub (real names/models/assets, secrets, employer/personal).
 4. **OT-Operational and Sensitive never promote.** If a public artifact needs to reference them, it uses
    a sanitized, vendor-neutral abstraction instead.
 5. **Move, never delete.** Anything pulled from a would-be-public artifact is relocated to a private
