@@ -1,0 +1,176 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fenrir — Data-Flow &amp; Allowed-Paths Map</title>
+<style>
+:root{--slate:#2c3e50;--red:#c0392b;--steel:#3d6a8f;--green:#2e7d46;--amber:#b9850a;--gray:#6b7682;}
+*{box-sizing:border-box} body{margin:0;font-family:'Segoe UI',Arial,sans-serif;color:#24323f;background:#f4f6f8;line-height:1.5}
+.wrap{max-width:1040px;margin:0 auto;padding:38px 28px 70px}
+h1{font-size:26px;color:var(--slate);margin:0 0 3px}
+.sub{color:var(--gray);font-size:13.5px;margin-bottom:22px}
+h2{font-size:19px;color:var(--slate);border-bottom:3px solid var(--red);padding-bottom:5px;margin:34px 0 12px}
+p{margin:8px 0}
+.laws{background:#fff;border-radius:10px;padding:6px 22px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin:14px 0}
+.laws li{margin:11px 0;font-size:14px}
+.laws b{color:var(--slate)}
+.zones{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.zone{flex:1 1 150px;border-radius:9px;padding:11px 13px;color:#fff;min-width:140px}
+.zone h3{margin:0 0 4px;font-size:14px;letter-spacing:.3px}
+.zone .meta{font-size:11.5px;opacity:.9;margin-bottom:6px}
+.zone .hosts{font-size:12.5px;line-height:1.5}
+.z-ent{background:#3d6a8f}.z-dmz{background:#b9850a}.z-cmd{background:#5b4b8a}.z-fleet{background:#2e7d46}.z-oob{background:#55606b}
+.hostcard{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin:12px 0;overflow:hidden}
+.hostcard .hdr{display:flex;align-items:center;gap:10px;padding:10px 15px;border-left:7px solid var(--steel)}
+.hostcard .hdr.ent{border-left-color:#3d6a8f}.hostcard .hdr.dmz{border-left-color:#b9850a}
+.hostcard .hdr.cmd{border-left-color:#5b4b8a}.hostcard .hdr.fleet{border-left-color:#2e7d46}.hostcard .hdr.oob{border-left-color:#55606b}
+.hostcard .nm{font-weight:700;color:var(--slate);font-size:15px}
+.hostcard .ip{font-family:'DejaVu Sans Mono',monospace;font-size:12.5px;color:var(--gray)}
+.hostcard .zlab{margin-left:auto;font-size:11px;font-weight:700;letter-spacing:.5px;padding:2px 9px;border-radius:10px;color:#fff}
+.zlab.ent{background:#3d6a8f}.zlab.dmz{background:#b9850a}.zlab.cmd{background:#5b4b8a}.zlab.fleet{background:#2e7d46}.zlab.oob{background:#55606b}
+.flows{display:flex;flex-wrap:wrap;gap:0;border-top:1px solid #eef1f4}
+.flows .col{flex:1 1 300px;padding:10px 15px}
+.flows .col.allow{background:#f4faf5}.flows .col.block{background:#fdf4f3}
+.flows .col h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+.col.allow h4{color:var(--green)}.col.block h4{color:var(--red)}
+.flows ul{margin:0;padding-left:16px}
+.flows li{margin:4px 0;font-size:12.8px}
+.flows code{font-family:'DejaVu Sans Mono',monospace;font-size:11.8px;background:#eef1f4;padding:0 4px;border-radius:3px;color:#2c3e50}
+.serves{font-size:11.8px;color:var(--gray);padding:7px 15px;background:#fafbfc;border-top:1px dashed #e3e8ec}
+.serves b{color:#55606b}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:9px;margin-left:6px}
+.tag.contained{background:#fdecea;color:var(--red)}
+.tag.master{background:#eef3f7;color:var(--steel)}
+.note{font-size:12.5px;color:var(--gray)}
+.foot{margin-top:34px;font-size:11.5px;color:#8a949e;border-top:1px solid #dde3e8;padding-top:12px}
+</style></head><body><div class="wrap">
+
+<h1>Data-Flow &amp; Allowed-Paths Map</h1>
+<div class="sub">Who each host is permitted to talk to — and who it can't. Every rule below is taken verbatim from the authoritative capture (OPNsense <code>config.xml</code>, OT-R1 running-config, all 8 host firewalls, 12-11-2026) and the System State doc. No inferred rules.</div>
+
+<h2>The seven laws of this network</h2>
+<ol class="laws">
+<li><b>Default-deny everywhere.</b> Only the flows listed on each card are permitted; OPNsense drops and logs everything else.</li>
+<li><b>One conduit between zones.</b> OPNsense is the gateway (<code>.1</code>) for every zone; nothing moves zone-to-zone except through it (and, for CMD↔FLEET, through OT-R1).</li>
+<li><b>ENT can't SSH into the control zones — except srv2.</b> Only <code>srv2</code> (Ansible) and the out-of-band box may cross into OT on <code>22</code>. The lateral-movement backstop denies every other ENT host; <code>ws</code> reaches the Command Center on <code>443</code> only.</li>
+<li><b>CMD and FLEET cannot talk directly.</b> OT-R1 ACLs block <code>10.55.2.0/24 ↔ 10.1.1.0/24</code>. The control paths are Modbus (<code>502</code>) over the WireGuard tunnel (Pump&nbsp;Master→pumps, Frac&nbsp;Master→blender), plus OPC-UA (<code>4840</code>) from Frac&nbsp;Master to the blender brain for supervisory read/command (Phase&nbsp;5, 12-24-2026).</li>
+<li><b>The control floor has no internet.</b> CMD + FLEET egress is denied. The DMZ reaches the internet only through <code>srv</code> (Squid proxy + one pinned NTP source).</li>
+<li><b>Out-of-band management is separate.</b> The <code>192.168.56.0/24</code> plane reaches everything for admin (MobaXterm) and monitoring (SNMP) — kept off the Cisco path so a switch misconfig can't sever management.</li>
+<li><b>A blocklist sits on top of every interface.</b> Incident playbooks drop an address in both directions instantly, above all other rules.</li>
+</ol>
+
+<h2>The zones</h2>
+<div class="zones">
+<div class="zone z-ent"><h3>ENT</h3><div class="meta">enterprise LAN · 10.60.0.0/24</div><div class="hosts">ws · srv2 · Kali</div></div>
+<div class="zone z-dmz"><h3>DMZ</h3><div class="meta">guarded middle · 10.70.0.0/24</div><div class="hosts">srv · siem</div></div>
+<div class="zone z-cmd"><h3>CMD · VLAN 55</h3><div class="meta">Command Center · 10.55.2.0/24</div><div class="hosts">Frac Master · Pump Master</div></div>
+<div class="zone z-fleet"><h3>FLEET · VLAN 11</h3><div class="meta">frac equipment · 10.1.1.0/24</div><div class="hosts">Pumps · Blender</div></div>
+<div class="zone z-oob"><h3>OOB mgmt</h3><div class="meta">out-of-band · 192.168.56.0/24</div><div class="hosts">MobaXterm · SNMP/LibreNMS</div></div>
+</div>
+<p class="note">CMD and FLEET sit behind the CML router/switch (OT-R1 / OT-SW1) and reach OPNsense over a <code>10.50.0.0/30</code> transit link. OPNsense is the firewall for all of it.</p>
+
+<h2>Per-host allow / deny</h2>
+
+<!-- OOB -->
+<div class="hostcard"><div class="hdr oob"><span class="nm">MobaXterm (admin)</span><span class="ip">192.168.56.1 · OOB</span><span class="zlab oob">OOB</span></div>
+<div class="flows"><div class="col allow"><h4>May initiate to</h4><ul>
+<li><b>Every host, every zone</b> — SSH <code>22</code> and admin access (<code>mgmt → any</code>)</li></ul></div>
+<div class="col block"><h4>Blocked</h4><ul><li>Nothing — this is the trusted out-of-band admin path. It's the only source that can SSH into all 8 hosts.</li></ul></div></div></div>
+
+<div class="hostcard"><div class="hdr oob"><span class="nm">SNMP / LibreNMS</span><span class="ip">192.168.56.10 · OOB</span><span class="zlab oob">OOB</span></div>
+<div class="flows"><div class="col allow"><h4>May initiate to</h4><ul>
+<li><b>All 12 devices</b> — SNMPv3 read-only poll (user <code>fenrirSNMP</code>, SHA/AES-128) across the OOB plane</li></ul></div>
+<div class="col block"><h4>Blocked</h4><ul><li>Lives on the OOB plane only; not a member of any firewall zone. Read-only — cannot change anything.</li></ul></div></div></div>
+
+<!-- ENT -->
+<div class="hostcard"><div class="hdr ent"><span class="nm">srv2</span><span class="ip">10.60.0.11 · ENT</span><span class="zlab ent">ENT</span></div>
+<div class="flows"><div class="col allow"><h4>May initiate to</h4><ul>
+<li>All managed hosts — <code>22</code> (Ansible SSH; the one ENT host allowed to cross into OT)</li>
+<li>OPNsense — <code>443</code> (firewall API: block/unblock playbooks)</li>
+<li>srv — <code>22</code> (pulls the nightly backup)</li>
+<li>siem — <code>1514-1515</code> (Wazuh agent)</li>
+<li>Internet (ENT egress)</li></ul></div>
+<div class="col block"><h4>Blocked</h4><ul><li>Governed by its scoped API account (diagnostics + showstates only) — it manages, it doesn't own the firewall.</li></ul></div></div>
+<div class="serves"><b>Hosts:</b> Ansible control node · Git repo · Mimir / fenrir-mcp / Huginn / Heimdall agents</div></div>
+
+<div class="hostcard"><div class="hdr ent"><span class="nm">ws</span><span class="ip">10.60.0.20 · ENT</span><span class="zlab ent">ENT</span></div>
+<div class="flows"><div class="col allow"><h4>May initiate to</h4><ul>
+<li>srv — <code>587,993</code> (mail), <code>8000</code> (well-portal), <code>22</code> (admin)</li>
+<li>siem — <code>443</code> (dashboard), <code>1514-1515</code> (agent)</li>
+<li>Command Center (CMD) — <code>443</code> only (admin jump)</li>
+<li>OPNsense — <code>443</code> (manage), <code>53</code> (DNS), ICMP</li>
+<li>Internet (ENT egress)</li></ul></div>
+<div class="col block"><h4>Blocked</h4><ul>
+<li>SSH into any control zone — denied by the lateral-movement backstop (only <code>443</code> to CMD survives)</li>
+<li>No direct path to FLEET</li></ul></div></div>
+<div class="serves"><b>Hosts:</b> the user workstation — and the phishing / privilege-escalation target in drills</div></div>
+
+<div class="hostcard"><div class="hdr ent"><span class="nm">Kali</span><span class="ip">10.60.0.50 · ENT</span><span class="zlab ent">ENT</span><span class="tag contained">ATTACK BOX — CONTAINED</span></div>
+<div class="flows"><div class="col allow"><h4>May initiate to</h4><ul>
+<li>Internet (ENT egress), gateway DNS / ICMP — and nothing else</li></ul></div>
+<div class="col block"><h4>Blocked</h4><ul>
+<li><b>Every internal zone</b> — DMZ, CMD, FLEET and mgmt are all denied (RFC1918 block + SSH deny)</li>
+<li>This is deliberate: the red-team box is boxed into ENT. To attack the control floor it has to <i>earn</i> a path — which is the whole point of the drills.</li></ul></div></div></div>
+
+<!-- DMZ -->
+<div class="hostcard"><div class="hdr dmz"><span class="nm">srv</span><span class="ip">10.70.0.10 · DMZ</span><span class="zlab dmz">DMZ</span></div>
+<div class="flows"><div class="col allow"><h4>May initiate to</h4><ul>
+<li>Internet — <code>80,443</code> (proxy / update egress)</li>
+<li>Cloudflare NTP — <code>123</code> (one pinned upstream time source)</li></ul></div>
+<div class="col block"><h4>Blocked</h4><ul>
+<li>Cannot initiate into ENT, OT or mgmt (DMZ → RFC1918 denied)</li>
+<li>It serves many, but reaches back to none.</li></ul></div></div>
+<div class="serves"><b>Serves inbound:</b> Squid proxy <code>3128</code> · mail <code>25/587/143/993</code> · time <code>123</code> · syslog <code>514</code> · well-portal <code>8000</code> — the DMZ is the only bridge the control floor uses to the outside world</div></div>
+
+<div class="hostcard"><div class="hdr dmz"><span class="nm">siem</span><span class="ip">10.70.0.20 · DMZ</span><span class="zlab dmz">DMZ</span></div>
+<div class="flows"><div class="col allow"><h4>May initiate to</h4><ul>
+<li>OPNsense — <code>53</code> (DNS), ICMP. That's it.</li></ul></div>
+<div class="col block"><h4>Blocked</h4><ul>
+<li>No internet; cannot initiate into any other zone</li>
+<li>Deliberately a near-silent collector — it <i>receives</i>, it doesn't reach out.</li></ul></div></div>
+<div class="serves"><b>Serves inbound:</b> Wazuh manager — agents from every zone report on <code>1514-1515</code>; <code>ws</code> reads the dashboard on <code>443</code></div></div>
+
+<!-- CMD -->
+<div class="hostcard"><div class="hdr cmd"><span class="nm">Pump Master</span><span class="ip">10.55.2.20 · CMD</span><span class="zlab cmd">CMD</span><span class="tag master">FLEET CONTROLLER / C2</span></div>
+<div class="flows"><div class="col allow"><h4>May initiate to</h4><ul>
+<li>srv — <code>123,514</code> (time/log), <code>3128</code> (web via proxy)</li>
+<li>siem — <code>1514-1515</code> (agent)</li>
+<li>OPNsense — <code>53</code> (DNS)</li>
+<li>Pump containers <code>10.1.50.x</code> — <code>502</code> (Modbus master, via WireGuard)</li></ul></div>
+<div class="col block"><h4>Blocked</h4><ul>
+<li>No direct route to FLEET hosts (OT-R1 <code>CMD-IN</code> ACL) — control reaches pumps only through the encrypted tunnel</li>
+<li>No internet (OT default-deny)</li></ul></div></div>
+<div class="serves"><b>Serves inbound:</b> pump screens <code>8443</code> (from Frac Master) · fleet controller</div></div>
+
+<div class="hostcard"><div class="hdr cmd"><span class="nm">Frac Master</span><span class="ip">10.55.2.10 · CMD</span><span class="zlab cmd">CMD</span></div>
+<div class="flows"><div class="col allow"><h4>May initiate to</h4><ul>
+<li>srv — <code>123,514</code> (time/log), <code>25/587/143/993</code> (mail), <code>3128</code> (web via proxy)</li>
+<li>siem — <code>1514-1515</code> (agent)</li>
+<li>OPNsense — <code>53</code> (DNS)</li>
+<li>Blender containers <code>10.1.51.x</code> — <code>502</code> (Modbus) · brain <code>10.1.51.20</code> <code>4840</code> (OPC-UA supervisory, Phase 5), via WireGuard</li></ul></div>
+<div class="col block"><h4>Blocked</h4><ul>
+<li>No direct route to FLEET hosts (OT-R1 ACL)</li>
+<li>No internet (OT default-deny)</li></ul></div></div>
+<div class="serves"><b>Hosts:</b> SCADA / historian / operator console</div></div>
+
+<!-- FLEET -->
+<div class="hostcard"><div class="hdr fleet"><span class="nm">Pumps</span><span class="ip">10.1.1.10 · FLEET</span><span class="zlab fleet">FLEET</span></div>
+<div class="flows"><div class="col allow"><h4>May initiate to</h4><ul>
+<li>srv — <code>3128</code> (web via proxy), <code>123,514</code> (time/log)</li>
+<li>siem — <code>1514-1515</code> (agent)</li>
+<li>OPNsense — <code>53</code> (DNS), <code>51820</code> (WireGuard)</li></ul></div>
+<div class="col block"><h4>Blocked</h4><ul>
+<li>No direct route to CMD (OT-R1 <code>FLEET-IN</code> ACL) — receives Modbus from Pump Master via the tunnel</li>
+<li>No internet (OT default-deny)</li></ul></div></div>
+<div class="serves"><b>Hosts:</b> 5 pump sims (containers <code>10.1.50.50-54:502</code>) · WireGuard tunnel endpoint</div></div>
+
+<div class="hostcard"><div class="hdr fleet"><span class="nm">Blender</span><span class="ip">10.1.1.11 · FLEET</span><span class="zlab fleet">FLEET</span></div>
+<div class="flows"><div class="col allow"><h4>May initiate to</h4><ul>
+<li>srv — <code>3128</code> (web via proxy), <code>123,514</code> (time/log)</li>
+<li>siem — <code>1514-1515</code> (agent)</li>
+<li>OPNsense — <code>53</code> (DNS), <code>51820</code> (WireGuard)</li></ul></div>
+<div class="col block"><h4>Blocked</h4><ul>
+<li>No direct route to CMD (OT-R1 ACL) — receives Modbus (<code>502</code>) + OPC-UA (<code>4840</code>) from Frac Master via the tunnel</li>
+<li>No internet (OT default-deny)</li></ul></div></div>
+<div class="serves"><b>Hosts:</b> blender + unit sims (containers <code>10.1.51.20-30</code>) · Docker host</div></div>
+
+<div class="foot">Sources: <b>Fenrir_Firewall_Reference.md</b> (live capture 12-11-2026) and <b>Fenrir_System_State.md</b> (ground truth, 12-17-2026). Container IPs (<code>10.1.50.x</code> / <code>10.1.51.x</code>) exist only inside the WireGuard tunnels. "Serves inbound" lists what a host accepts; the allow/deny columns are what it may <i>initiate</i>. Vendor-neutral; no proprietary data.</div>
+</div></body></html>
