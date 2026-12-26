@@ -12,7 +12,7 @@ A hardening baseline is the known-good, minimal-attack-surface configuration eac
 | **DMZ server** | `srv` | service least-privilege — run wellportal as a dedicated unprivileged account **[PENDING — Drill 4]**; malware scanning on web/mail _(optional)_ |
 | **OT/control hosts** | pumps, blender, pump-master, frac-master | nftables/firewalld default-deny with explicit permits only **[PENDING — OT-edge hardening]**; manual patch windows; advise-only/read-only control plane |
 | **Firewall** | OPNsense | zone rules as conduits; RAM sized ✅; keep current |
-| **Network (Cisco)** | OT-R1, OT-SW1 | segment ACLs default-deny at the OT edge **[PENDING]**; `FLEET-IN` ACL in place on `Gi0/0.11 in` (renamed from `PLANT-IN`, 2026-12-19) ✅; OT-SW1 pure-L2 ✅ |
+| **Network (Cisco)** | OT-R1, OT-SW1 | segment ACLs default-deny at the OT edge **[PENDING]**; `FLEET-IN` ACL in place on `Gi0/0.11 in` (2026-12-19) ✅; OT-SW1 pure-L2 ✅ |
 | **Windows HMIs** | Pump Master, Frac Master | least-privilege logins; keep setpoints across restarts **[PENDING]**; RAM headroom (pump-master is lean) |
 
 ## 3. Baseline rules (all classes)

@@ -372,7 +372,7 @@ sudo rm /etc/sudoers.d/20-keith-backup
 # ROOT systemd timer. T1053 (Scheduled Task/Job) + T1548 (Abuse Elevation). The complement to
 # Drill 5: there the misconfig was sudo, here it's file perms on a scheduled job.
 
-# --- A. Plant the misconfig (root/sudo on ws) ---
+# --- A. Insert the misconfig (root/sudo on ws) ---
 sudo mkdir -p /opt/maint
 sudo tee /opt/maint/cleanup.sh >/dev/null <<'SH'
 #!/bin/bash

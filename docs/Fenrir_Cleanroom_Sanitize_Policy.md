@@ -1,5 +1,5 @@
 # Fenrir Lab — Clean-room / Sanitize Policy
-_Governance policy. The standing rule that keeps the public Fenrir showcase free of any real vendor, employer, or site material. The `Fenrir_Sanitize_Prep_Checklist` is the pre-release gate that enforces this policy; the `Fenrir_Rename_cRIO_to_PLC_Procedure` is the remediation pattern for naming fixes._
+_Governance policy. The standing rule that keeps the public Fenrir showcase free of any real vendor, employer, or site material. The `Fenrir_Sanitize_Prep_Checklist` is the pre-release gate that enforces this policy; the documented vendor-neutral rename procedure is the remediation pattern for naming fixes._
 
 ## 1. Purpose
 Fenrir is a clean-room reconstruction: a frac-site OT architecture built entirely from public, industry-typical knowledge, deliberately carrying nothing proprietary from any real controller, vendor product, employer, or site. This policy defines what "clean-room" means so the showcase can demonstrate the engineering and security work without exposing anything real.
@@ -17,6 +17,6 @@ Every artifact that is a candidate for the public `fenrir-lab-showcase` repo or 
 
 ## 4. Enforcement
 - **Standing rule.** This policy applies continuously; new material is authored clean-room from the start (see CLAUDE.md).
-- **Pre-release gate.** Nothing is published until `Fenrir_Sanitize_Prep_Checklist` passes — every blocking item cleared, plus a corpus-wide sweep for vendor terms, secrets, employer references, and stray pre-rename ("plant") naming.
-- **Remediation.** Naming violations are corrected with the documented rename pattern (`Fenrir_Rename_cRIO_to_PLC_Procedure`), keeping live code and the docs in step so nothing diverges from ground truth.
+- **Pre-release gate.** Nothing is published until `Fenrir_Sanitize_Prep_Checklist` passes — every blocking item cleared, plus a corpus-wide sweep for vendor terms, secrets, employer references, and stray pre-rename naming.
+- **Remediation.** Naming violations are corrected with the documented vendor-neutral rename pattern, keeping live code and the docs in step so nothing diverges from ground truth.
 - **Review.** The showcase subset is reviewed against this policy before any repo goes public or any deck is sent out.

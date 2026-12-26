@@ -24,7 +24,7 @@ A change is anything that alters configuration, access, code, or the network: a 
 
 ## 5. The lab-change gate
 Some changes ripple into the written record. When any of these change, update `Fenrir_System_State.md` first, cite where it was confirmed, and keep the old value in parentheses if the history matters:
-- addressing, zones, VLANs, or ACL names (e.g. the `PLANT-IN`→`FLEET-IN` rename);
+- addressing, zones, VLANs, or ACL names (e.g. the ACL rename to `FLEET-IN`);
 - a host's role, OS, or firewall engine;
 - a new detection rule or agent;
 - a credential rotation (the fact of it, never the secret).

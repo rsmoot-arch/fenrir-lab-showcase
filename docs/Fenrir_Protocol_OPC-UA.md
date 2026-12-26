@@ -30,7 +30,7 @@ See `Fenrir_Protocol_CAN.md` for the layer below this one.
    ECU / sensors        suction & discharge VFDs  (the blender's own internal VFDs)
 ```
 
-**Rule of the design:** OPC-UA is the only thing that faces the OT network. Everything below a PLC — the pump's CAN bus, the blender's internal VFD Modbus bus — stays exactly as it is, because it is the device layer and it is not reachable from the plant network.
+**Rule of the design:** OPC-UA is the only thing that faces the OT network. Everything below a PLC — the pump's CAN bus, the blender's internal VFD Modbus bus — stays exactly as it is, because it is the device layer and it is not reachable from the fleet network.
 
 ---
 
@@ -74,7 +74,7 @@ Today: serves its local units (sensors 10, blender-master 40, tub-inlet 31, auge
 | `SuctionPsi, DischargePsi, Density, DischFlow, SuctionFlow, TubLevel, CleanRate, SlurryRate, PpaActual, SandRate, CleanTotal, DischTotal, pH, SuctionTemp, DA1Rate, DA2Rate` |
 
 ### 3.3 Backside skids — chem, boost1, boost2, hydration — 🔴 (Option B)
-Each is **already its own container** (`frac-fleet` image, role per unit) and models a real **standalone own-cRIO skid**, so each gets its **own OPC-UA server + its own CA cert + its own identity** — faithful to the real plant and the stronger showcase.
+Each is **already its own container** (`frac-fleet` image, role per unit) and models a real **standalone own-PLC skid**, so each gets its **own OPC-UA server + its own CA cert + its own identity** — faithful to the real fleet and the stronger showcase.
 
 | Skid | Writable | Read-only |
 |---|---|---|

@@ -219,7 +219,7 @@
           <li><b>Routing &amp; switching</b> — inter-VLAN routing on IOS (router-on-a-stick), L2 switching, ACLs, static routes, a point-to-point transit link</li>
           <li><b>Segmentation</b> — VLANs, zoned subnets, an out-of-band management plane</li>
           <li><b>Perimeter</b> — multi-leg OPNsense firewall governing WAN / ENT / DMZ / transit / OOB</li>
-          <li><b>Encrypted transport</b> — WireGuard site-to-site tunnels into the plant</li>
+          <li><b>Encrypted transport</b> — WireGuard site-to-site tunnels into the fleet</li>
           <li><b>Automation &amp; source-of-truth</b> — NetBox IPAM, Oxidized config versioning, Ansible dynamic inventory, Batfish validation</li>
           <li><b>Monitoring &amp; discovery</b> — LibreNMS, Netdisco, SNMPv3 over the OOB plane</li>
           <li><b>Services</b> — DNS, DHCP, internal PKI / CA, FreeIPA identity</li>
@@ -250,7 +250,7 @@
   <div class="wrap">
     <div class="eyebrow">See what's going on</div>
     <h2 class="sec-h">Architecture at a glance</h2>
-    <p class="sec-sub">North-south from the office to the plant floor. Every zone is a separate subnet; crossings are mediated by the OPNsense firewall or the OT router's ACLs. The management plane is out-of-band by design.</p>
+    <p class="sec-sub">North-south from the office to the fleet floor. Every zone is a separate subnet; crossings are mediated by the OPNsense firewall or the OT router's ACLs. The management plane is out-of-band by design.</p>
     <div class="diagram-card">
       <svg viewBox="0 0 980 760" width="100%" role="img" aria-label="Fenrir zone architecture diagram">
         <defs>
@@ -310,7 +310,7 @@
 
         <!-- FLEET -->
         <rect x="30" y="520" width="920" height="118" rx="12" fill="#E8EEE6" stroke="#4E7A5A" stroke-width="1.4"/>
-        <text class="zl" x="48" y="544" fill="#3c6147">Process Fleet · plant floor</text>
+        <text class="zl" x="48" y="544" fill="#3c6147">Process Fleet · fleet floor</text>
         <text class="ip" x="48" y="562">10.1.1.0/24 · VLAN 11 · gw .1 (OT-R1)</text>
         <rect x="300" y="540" width="150" height="46" rx="7" fill="#fff" stroke="#a6c4b0"/><text class="hn" x="312" y="559">pumps · Rocky</text><text class="hr" x="312" y="575">Pump sims + OT IDS · .10</text>
         <rect x="462" y="540" width="150" height="46" rx="7" fill="#fff" stroke="#a6c4b0"/><text class="hn" x="474" y="559">blender · Ubuntu</text><text class="hr" x="474" y="575">Sims · Docker host · .11</text>
@@ -339,6 +339,7 @@
         <tr><td class="z">OOB Management</td><td><code>192.168.56.0/24</code></td><td>VMnet2</td><td>OPNsense .2</td><td>LibreNMS + Netdisco monitoring plane</td></tr>
       </tbody>
     </table>
+    <p class="sec-sub" style="margin-top:20px">📄 <a href="https://github.com/rsmoot-arch/fenrir-lab-showcase/blob/main/docs/Fenrir_Lab_Network_Diagram.pdf">View the full network diagram (PDF)</a> — the complete multi-page walkthrough: zones and addressing, firewall rules, inter-VLAN routing, the out-of-band management plane, and the autonomous defensive playbooks.</p>
   </div>
 </section>
 
@@ -366,7 +367,7 @@
 
       <div class="card"><div class="lenspills"><span class="pill net">Net</span><span class="pill sec">Sec</span></div>
         <h4>Firewall &amp; Perimeter</h4>
-        <p>The multi-leg OPNsense policy that mediates every zone crossing north of the plant.</p>
+        <p>The multi-leg OPNsense policy that mediates every zone crossing north of the fleet.</p>
         <div class="inside"><b>Inside</b>Interface map · rule set · north-south policy</div></div>
 
       <div class="card"><div class="lenspills"><span class="pill net">Net</span></div>

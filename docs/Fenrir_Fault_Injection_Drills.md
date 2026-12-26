@@ -86,7 +86,7 @@ to Pump Master."*
 
 **NET-02 · L1 · frac-master** — *Task: "Pull up the SCADA view on Frac Master."*
 - Break: wrong default gateway (`nmcli con mod <conn> ipv4.gateway 10.55.2.254`).
-- Symptom: on-subnet works, nothing off-subnet (can't reach srv/plant).
+- Symptom: on-subnet works, nothing off-subnet (can't reach srv/fleet).
 - Verify: `ip route` default is 10.55.2.1; `ping -c1 10.70.0.10`. Restore: gateway 10.55.2.1.
 
 **NET-03 · L1 · ws** — *Task: "Open the OPNsense firewall GUI from ws."*
@@ -109,7 +109,7 @@ to Pump Master."*
 - Symptom: CMD host stranded in the wrong broadcast domain.
 - Verify: `show vlan brief` / `show interfaces status` — port back on VLAN 55. Restore: reassign.
 
-**SW-02 · L3 · OT-SW1** — *Task: "The Command Center lost the plant."*
+**SW-02 · L3 · OT-SW1** — *Task: "The Command Center lost the fleet."*
 - Break: prune VLAN 55 from the trunk Gi0/0 (`switchport trunk allowed vlan remove 55`).
 - Symptom: VLAN 55 can't traverse the trunk. Verify: `show interfaces trunk`. Restore: add 55 back.
 
@@ -120,7 +120,7 @@ to Pump Master."*
 - Symptom: CMD gateway down. Verify: `show ip int brief` — subif up/up. Restore: `no shutdown`.
 
 **RT-02 · L4 · OT-R1** — *Task: "Pump Master can't poll the pumps on Modbus."*
-- Break: tighten an ACL to drop TCP 502 CMD→PLANT.
+- Break: tighten an ACL to drop TCP 502 CMD→FLEET.
 - Symptom: Modbus blocked at the router (ping may still work — the subtle part).
 - Verify: `nc -z` 502 succeeds. Restore: ACL back to known-good.
 

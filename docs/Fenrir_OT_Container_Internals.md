@@ -2,7 +2,7 @@
 
 _Companion to `Fenrir_Full_System_Writeup.md` and `Fenrir_Per_VM_Wiring.md`. This is the deepest layer: the containers that run the frac equipment, their Modbus register maps, the CAN/control logic, the WireGuard tunnels, and the Docker networks. Written for Mimir's corpus. Values are from the container sources (`plc.py`, `frac_device.py`) and `docker ps` on the pumps and blender hosts (2026-12-17)._
 
-_Vendor-neutral by clean-room rule. Note: some source **comments and paths still contain legacy proprietary terms** (e.g. "CCC" in `plc.py` comments; a `crio-9046-lab` directory on blender; the `FracLab_CCC_Incorporation_Blueprint.md` doc) — these are flagged for the sanitize sweep (see ToDo) and are deliberately not propagated here. In this doc the Modbus master is "the master / pump-master" and controllers are "PLCs."_
+_Vendor-neutral by clean-room rule. Note: some source **comments and paths still contain legacy proprietary vendor/employer terms** — these are flagged for the sanitize sweep (see ToDo) and are deliberately not propagated here. In this doc the Modbus master is "the master / pump-master" and controllers are "PLCs."_
 
 ---
 
