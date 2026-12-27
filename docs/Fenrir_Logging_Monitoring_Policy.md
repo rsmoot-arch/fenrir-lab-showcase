@@ -6,7 +6,7 @@ Logging & monitoring defines what events are recorded, how long they are kept, h
 how anomalies raise alerts. The goal is that nothing security-relevant happens without a record, and that
 the record is actually watched — including watching the monitor itself.
 
-## 2. This system
+## 2. The system
 - **SIEM:** Wazuh (`siem`) is the central log + alert engine; agents on every managed host forward events;
   custom OT rules cover Modbus safety-parameter writes.
 - **Network monitoring:** LibreNMS + Netdisco on the OOB monitor (SNMPv3) for device health and topology.

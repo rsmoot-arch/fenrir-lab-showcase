@@ -17,9 +17,8 @@ In general terms, incident response is a loop: prepare, detect, triage, contain,
 The rule of thumb: anything touching CMD or FLEET starts one tier higher than it would on the enterprise side.
 
 ## 3. Roles
-- **Operator (Jason):** the responder. Runs every containment action, holds every credential, makes the call to e-stop or isolate.
+- **Operator:** the responder. Runs every containment action, holds every credential, makes the call to e-stop or isolate.
 - **AI agents (Huginn, Heimdall):** advise-only. Huginn triages the alert and drafts the next step; Heimdall proposes a block or lock during a drill. Neither acts on OT, and a person runs every action.
-- **Assistant (Claude):** reviews and documents after the fact. Never operates the live lab.
 
 ## 4. The response loop, step by step
 1. **Detect.** An alert fires in Wazuh (the SIEM), the Suricata IDS emails a warning, or the OT Modbus monitor flags a write. Huginn can triage it into a cited note.

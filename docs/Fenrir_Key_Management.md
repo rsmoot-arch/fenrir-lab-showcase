@@ -17,8 +17,7 @@ against opinion.
   quantum-vulnerable public-key crypto by **2030**, disallow by **2035**. Symmetric/hash need no change.
 
 ## 3. Storage rules
-1. **No key material in Git or in any Claude-authored file** — ever. Claude never generates, types, or
-   stores keys; the operator handles all key material by hand.
+1. **No key material in Git** — ever. The lab operator handles all key material by hand.
 2. Secrets live in **owner-controlled files on their own hosts**, `chmod 600`, outside any repo.
 3. The authoritative census is `Fenrir_Key_Inventory.md`; the expiry view is `Fenrir_Expiring_Secrets.md`.
 
