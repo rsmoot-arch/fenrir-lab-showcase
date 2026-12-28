@@ -11,11 +11,11 @@ Command Center / fleet). That's the generalist "one admin wears every hat" profi
 shops hire for — which is exactly what drilling every category below trains.
 
 ## Format — three gears
-1. **Walk-through** — Claude leads once on the live lab, explaining the why.
-2. **Solo scenario** — a defined task + a success check Jason runs on his own.
+1. **Walk-through** — a guided pass once on the live lab, explaining the why.
+2. **Solo scenario** — a defined task + a success check run solo.
 3. **Automated scenario — "Ratatoskr"** — the sysadmin analogue of Loki/Heimdall: a
    fault-injection + checker referee that drops a problem (disk full, dead service, broken
-   config, expired account) or hands a "ticket," Jason fixes it, and it scores, coaches with
+   config, expired account) or hands a "ticket," the operator fixes it, and it scores, coaches with
    graded hints, and logs the attempt. Cadence-based like the real job (daily / weekly /
    monthly / quarterly). Built later — parked for now; same cost approach as the security
    agents (cheapest model, turn-passing).
@@ -63,7 +63,7 @@ shops hire for — which is exactly what drilling every category below trains.
 **Onboard, by hand (to see the primitives the Ansible users role drives):**
 - `useradd -m -s /bin/bash -c "<real name>"` (-m home, -s shell, -c GECOS = self-documenting);
   `usermod -aG officeadmins` (**-a is mandatory** — `usermod -G` without it REPLACES all
-  supplementary groups); `sudo passwd` (Jason types it); `chage -d 0` (force password change at
+  supplementary groups); `sudo passwd` (typed by the operator); `chage -d 0` (force password change at
   first login — admin-set pw is a one-time handoff, user picks their own); `chage -M 90 -W 7` (aging).
 - UID auto-assigned **5107** — this box's `/etc/login.defs` has `UID_MIN` raised (~5000) so even a
   by-hand useradd lands in the 51xx people block. Convention enforced at the OS-config level.
@@ -96,7 +96,7 @@ shops hire for — which is exactly what drilling every category below trains.
 -> commit to Git -> run the playbook; offboard the managed way = `state: absent` + re-run. By-hand is
 for understanding and emergencies.
 
-### Drill 1 — Gear 2 SOLO SCENARIO (Jason, on his own)
+### Drill 1 — Gear 2 SOLO SCENARIO
 **Task (on ws):** onboard a contractor `pquinn` ("Pat Quinn, contractor") into the `officeadmins`
 tier with:
 1. an **account expiry 30 days out** (contract end) — `chage -E $(date -d +30days +%F) pquinn`,
@@ -131,7 +131,7 @@ verify, then `userdel -r`.
 
 **Gaps:** 3-2-1 not met — both copies live on the one laptop, so an **off-host SSD copy** is the open DR item. No automated restore test yet (a natural future Ratatoskr fault / a scheduled scratch-restore that alerts on gzip/extract failure = silent-archive-rot detection). If new stateful data ever lands outside the four backed-up paths, add it to `backup_paths` or it won't be in the archive.
 
-### Drill 2 — Gear 2 SOLO SCENARIO (Jason, on his own)
+### Drill 2 — Gear 2 SOLO SCENARIO
 **Task (on srv2):** (a) do a **single-file restore end to end** (runbook Section B) — restore last night's `/etc/chrony.conf` (or another known config) from the newest srv archive into scratch, review it, and stage it to srv's `/tmp` — WITHOUT overwriting production; state where on srv it would be installed and which service to restart. (b) Run `ansible-playbook backup.yml --check` and explain what `--check` does and why a backup still reports "changed."
 **Success check:** the scratch copy extracts non-empty and is the right config; the install path on srv and the service to restart can be named; `--check` completes without creating a new archive; scratch cleaned up after.
 
@@ -154,7 +154,7 @@ verify, then `userdel -r`.
 - **Lesson:** never assume a stock control actually works — verify it fires; and detection engineering (choose a data source, parse it, map to MITRE, set severity) beats a stock rule when the stock rule is broken. `mail: True` also answered the original "will it even email" question — level 10 clears the email threshold.
 - **Config left behind:** reverted `agents_disconnection_alert_time` to its original `0` (that path is unused now); left `agents_disconnection_time` at **30s** for fast lab detection — production would lengthen it (minutes) to ride out brief blips, trading detection latency for fewer false alarms, since the detector keys off that "Disconnected" state.
 
-### Drill 3 — Gear 2 SOLO SCENARIO (Jason, on his own)
+### Drill 3 — Gear 2 SOLO SCENARIO
 **Task:** (a) **Fire the detection on a different agent** — stop the **blender** agent (005), watch `alerts.log`, and confirm **rule 100501** fires naming `blender` (not fedora); then restart it and confirm **100502**. (b) **Health/capacity half** (the Gear-1 skills, solo): report siem's free space on the `/var/ossec` (log) partition with `df -h`, and check whether log rotation is configured for `/var/ossec/logs` (the Wazuh `<logging>`/`<global>` rotation settings in `ossec.conf`, or a logrotate drop-in).
 **Success check:** 100501 fires with `target_name=blender` and 100502 on recovery; siem's `/var/ossec` headroom and whether/how logs rotate can be stated. Restore blender's agent to Active when done.
 
@@ -175,9 +175,9 @@ A real "are the services OK" check verifies all three, not just "is it up."
 
 **Live self-heal demo (the payoff):** `kill -9` the MainPID (SIGKILL = non-clean exit = a "failure"; a `systemctl stop` would NOT trigger `Restart=`, because it's intentional). Caught it mid-recovery (`activating (auto-restart) (Result: signal)`), then it landed: MainPID 966→9791, **NRestarts=1**, active. Nuance: `Restart=` is rate-limited (`StartLimitBurst=5` / `StartLimitIntervalSec=10s`) — a crash-looping service burns its burst then stays `failed`, which is exactly why the Drill-3 agent-drop alert matters (auto-restart covers transients; a truly broken service needs a human).
 
-**FINDING — `wellportal` runs as `User=root`.** A web-facing app as root means popping the app = root on srv. Least-privilege fix = a dedicated unprivileged `wellportal` account via a drop-in override. NOTE: wellportal is also the deliberate attack *target*, so root may be intentional (a web-exploit drill would then yield root). Decision for Jason: harden it, or document it as an intentional root-yielding target. The Gear-2 solo practices the hardening either way.
+**FINDING — `wellportal` runs as `User=root`.** A web-facing app as root means popping the app = root on srv. Least-privilege fix = a dedicated unprivileged `wellportal` account via a drop-in override. NOTE: wellportal is also the deliberate attack *target*, so root may be intentional (a web-exploit drill would then yield root). Decision: harden it, or document it as an intentional root-yielding target. The Gear-2 solo practices the hardening either way.
 
-### Drill 4 — Gear 2 SOLO SCENARIO (Jason, on his own)
+### Drill 4 — Gear 2 SOLO SCENARIO
 **Task (on srv):** harden a service to least-privilege WITHOUT editing its original unit file. (a) `sudo useradd --system --no-create-home --shell /usr/sbin/nologin wellportal`. (b) `sudo chown -R wellportal:wellportal /opt/wellportal`. (c) drop-in: `sudo systemctl edit wellportal.service` → `[Service]` / `User=wellportal` (overrides without touching the vendor unit), then `daemon-reload` + restart. (d) Verify it still serves AND still self-heals.
 **Success check:** `systemctl show -p User --value wellportal` = `wellportal`; `systemctl status` shows the process as that user (not root); `curl -s localhost:8000` still returns the portal; `kill -9` the PID → it auto-restarts (NRestarts increments). To keep wellportal as an intentional root target, do the exercise on `squid` instead and document wellportal's root as deliberate.
 **Concepts:** drop-in overrides (never edit vendor units), dedicated service accounts, `daemon-reload`, verifying both function and resilience after a change.
@@ -203,7 +203,7 @@ A real "are the services OK" check verifies all three, not just "is it up."
 - **FINDING: SSH (22) ENT→DMZ is OPEN from the workstation** (predicted blocked; it Connected). Any ENT host — including a phished/compromised workstation — can reach management SSH on the DMZ server: a direct lateral-movement enabler (ties straight to the saved-for-last ENT→DMZ→CC→Pump Master drill). Fix: scope ENT→DMZ:22 to an admin host/subnet (OPNsense rule) or srv's host firewall; don't allow it from the whole user LAN.
 - CCNA: stateful filtering = permit specific services + implicit-deny; ICMP vs TCP reachability; the live face of ACL logic.
 
-### Drill 5 — Gear 2 SOLO SCENARIO (Jason, on his own)
+### Drill 5 — Gear 2 SOLO SCENARIO
 **Part A — map the real ENT→DMZ policy (segmentation):** from ws, `nc -zv -w3 10.70.0.10 <port>` across 22, 80, 110, 143, 443, 587, 993, 3128, 8000; write the exact open-port allow-list and map each to its service, flagging segmentation concerns (e.g. 22). _Success:_ the resulting allow-list states which ports ENT→DMZ permits and why each should or shouldn't be open.
 **Part B — fix the DNS finding in OPNsense (name services):** add Unbound **host overrides** for srv/srv2/siem (+ IPs) and push a `search fraclab.lan` via DHCP. _Success:_ `dig srv2.fraclab.lan @10.60.0.1` returns **NOERROR + an A record** (not NXDOMAIN to root), and `getent hosts siem` works from ws with no `/etc/hosts` entry.
 
@@ -227,7 +227,7 @@ A real "are the services OK" check verifies all three, not just "is it up."
 - `--check --diff --limit srv`: dry-run, writes nothing → **`ok=11 changed=0`** = srv already matches baseline, no drift.
 - **The harden role is defensively written** (portfolio highlight): guard tasks that *"Refuse to run against the attack box,"* *"Refuse to write a rule that would lock out Ansible or the owner,"* *"Refuse to name a group that does not exist here,"* and *"Stop if sshd's effective rule is not the one in vars/harden.yml"* — validates preconditions, refuses dangerous actions, and verifies its own result instead of blindly applying. Mature, safe IaC.
 
-### Drill 6 — Gear 2 SOLO SCENARIO (Jason, on his own)
+### Drill 6 — Gear 2 SOLO SCENARIO
 **Part A — resolve the drift (change management):** on srv2, `git diff` each uncommitted change, then **commit related changes separately** with clear messages (inventory migration note as one commit; open-vm-tools reorg as another; `git add` the untracked drill report), and `git push`. _Success:_ `git status` clean + "up to date with origin/main"; commits on origin.
 **Part B — patch the controlled way (ws):** `sudo dnf upgrade --security`, then reboot-awareness (`dnf needs-restarting -r`; reboot if required), then confirm `dnf updateinfo list --security` is empty. _Success:_ security advisories cleared; reboot handled deliberately.
 **Stretch:** `ansible-playbook harden.yml --check --diff --limit ws` — see whether ws has drifted, decide whether to let the play correct it (preview → apply).
@@ -243,13 +243,13 @@ A real "are the services OK" check verifies all three, not just "is it up."
 
 **Reading the automation (fenrir-backup units):** `# Managed by Ansible (backup-schedule.yml). Do not edit here.` — the automation is itself IaC (change the schedule via the playbook, not by hand). `OnCalendar=*-*-* 02:30` + `Persistent=true`; service uses **`Wants=/After=network-online.target`** — the *strong* network dep (correct, it must reach srv to pull), a deliberate contrast to wellportal's weak `network.target` in Drill 4. `Type=oneshot`, `User=labadmin`. Scored: idempotent ✓ (Ansible converges — why a playbook beats a raw `tar` script), observable ✓ (journal + the role asserts the archive holds every folder), safe ✓ (oneshot, non-root, network-gated). **Gap:** no `OnFailure=` / staleness alert → the backup-freshness finding.
 
-**Two directives captured (Jason, 2026-12-11):**
+**Two directives captured (2026-12-11):**
 1. *"Script to auto-backup if a scheduled backup is missed"* — **already solved** by `Persistent=true` (just observed it fire); a hand script would duplicate systemd and risk a double-run race. The real gap is **detection**, not catch-up → backup-freshness alert (to-do).
 2. *"Standardize patch posture across all nodes"* — agreed: inconsistent today (Debian auto-patches, dnf hosts manual). Standard = enterprise auto security-only (`dnf-automatic` to match unattended-upgrades), OT/control hosts **manual, maintenance-window only** (to-do).
 
 **Category 9 (Documentation & Support) — covered in the same stroke:** built a consolidated, color-coded **Findings & Action Register** (HTML dashboard — Red/Yellow/Green/Blue, filter/sort/search) rolling up every finding across the drills, published to a URL and saved to Drive as `Fenrir_Findings_Dashboard.html`. The reader-friendly answer to "the findings are widespread."
 
-### Drill 7 — Gear 2 SOLO SCENARIO (Jason, on his own)
+### Drill 7 — Gear 2 SOLO SCENARIO
 **Task — build the backup-freshness alert end to end** (reuses the Drill-3 detection pattern, closes a real gap). On srv2: a small script finds the newest `~/fenrir-backups/srv/srv-*.tar.gz`, computes its age, and if older than ~26h emits a syslog line (`fenrir_backup_watch: event=stale age_h=NN file=…`); a systemd timer runs it every ~6h; srv2's Wazuh agent ingests it via a `localfile`; a decoder + **rule 100503** (level 10) on the siem manager fires on `event=stale`. _Success:_ temporarily lower the threshold (or `touch -d` an old archive) so the alert fires on siem naming the stale backup; then restore the threshold. Judge the script against the three properties (idempotent / observable / safe).
 **Stretch:** add an `OnFailure=` unit to `fenrir-backup.service` that also raises an alert when the backup *run itself* fails (vs just going stale).
 
@@ -270,8 +270,8 @@ A real "are the services OK" check verifies all three, not just "is it up."
 
 **Findings:** FedoraWorkstation zone opens all high ports (root cause of "open high ports"); avahi/mDNS running against baseline; LLMNR on; inbound SSH on a workstation. One green: SELinux enforcing.
 
-### Drill 8 — Gear 2 SOLO SCENARIO (Jason, on his own)
-**Task — harden ws through the harden role (managed, not ad-hoc).** On srv2, edit the harden role so it: (a) removes the `1025-65535/tcp+udp` firewall range and permits only what's needed — **keep `ssh` (Jason's decision 2026-12-11; he uses inbound SSH to ws), drop the rest**; (b) masks + stops `avahi-daemon`; (c) sets `LLMNR=no` via a systemd-resolved drop-in. Then `--check --diff --limit ws` (preview — the Drill-6 gate), apply, and **commit + push** the role change.
+### Drill 8 — Gear 2 SOLO SCENARIO
+**Task — harden ws through the harden role (managed, not ad-hoc).** On srv2, edit the harden role so it: (a) removes the `1025-65535/tcp+udp` firewall range and permits only what's needed — **keep `ssh` (inbound SSH to ws is required), drop the rest**; (b) masks + stops `avahi-daemon`; (c) sets `LLMNR=no` via a systemd-resolved drop-in. Then `--check --diff --limit ws` (preview — the Drill-6 gate), apply, and **commit + push** the role change.
 **Success check:** `ss -tlnp` + `firewall-cmd --list-all` show the high-port range gone and 5353/5355 unreachable; `getenforce` still Enforcing; a second `--check` = `changed=0` (converged); the fix is a Git commit, not a hand-edit on ws.
 
 ### Drill 8 — Gear 3 (Ratatoskr automated) — later: re-open a hardening hole (widen the firewall zone, re-enable avahi/LLMNR, weaken an sshd setting) and score whether the trainee finds it via an attack-surface sweep (`ss` + `firewall-cmd`), explains the exposure, and closes it through the harden role rather than by hand.
@@ -293,7 +293,7 @@ A real "are the services OK" check verifies all three, not just "is it up."
 - enabled vs active vs `Restart=` (Drill 4); the three automation properties (Drill 7).
 These are a repeatable diagnostic playbook, not one-offs — the real transferable skill.
 
-### Drill 9 — Gear 2 SOLO SCENARIO (Jason, on his own)
+### Drill 9 — Gear 2 SOLO SCENARIO
 **Task:** (a) **Fill every `_confirm_` cell** in `Fenrir_Asset_Inventory.md` from the actual hosts — OS via `/etc/os-release`, IPs via `ip -br a`, agent IDs via `agent_control -l` — practicing enumeration + documentation together. (b) **Write one new runbook** for a recurring task that lacks one (e.g. "onboard a new host + enroll its Wazuh agent"), in the same discovery → do → verify → rollback shape as the existing runbooks.
 **Success check:** the inventory has no `_confirm_` left; the new runbook is complete enough that someone else could follow it unaided.
 
@@ -313,7 +313,7 @@ Nine walk-throughs, each covering one category (drills were run in a practical o
 - Drill 8 → Security & hardening
 - Drill 9 → Documentation & support
 
-Gear-2 solos are banked for Jason to run; Gear-3 (Ratatoskr) builds later. Next: finish the saved-for-last offensive / fault-injection drills.
+Gear-2 solos are banked to run; Gear-3 (Ratatoskr) builds later. Next: finish the saved-for-last offensive / fault-injection drills.
 
 _(Each entry records the task, walk-through notes, the solo scenario + success check, and the
 Ratatoskr automated version once built. These scenarios also feed the portfolio slides so employers

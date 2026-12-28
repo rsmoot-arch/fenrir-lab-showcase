@@ -5,7 +5,7 @@ Each section is filled in once that drill has been run and validated live.
 Companion to `Fenrir_AttackDefense_Writeups.md` (the narrative + findings) and
 `Fenrir_Offensive_Expansion_Roadmap.md` (the plan).
 
-Lab only — every command targets a host Jason owns inside the isolated range.
+Lab only — every command targets a host inside the isolated range.
 Kali (10.60.0.50) is the attack box. Targets live on the OT/DMZ hosts.
 
 ---

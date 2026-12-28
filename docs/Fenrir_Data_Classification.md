@@ -11,7 +11,7 @@ see it**, **where it may live**, and **what must happen before it moves outward*
 | Tier | What it covers (Fenrir) | Handling |
 |---|---|---|
 | **OT-Operational** | Live control/process data, Modbus/CAN register maps, control logic, pump/blender internals, detailed OT topology and addressing | **Never public.** Private lab/Drive only. The sanitize HARD GATE exists to keep this out of any public artifact. |
-| **Sensitive** | Secrets & keys, credentials, employer/personal identifiers, real vendor/model/asset names (clean-room), equipment teardown notes | **Never public.** Quarantine (move, not delete) during sanitize. Claude never writes key material to any file. |
+| **Sensitive** | Secrets & keys, credentials, employer/personal identifiers, real vendor/model/asset names (clean-room), equipment teardown notes | **Never public.** Quarantine (move, not delete) during sanitize. Key material is never written to any file. |
 | **Internal** | Working docs, runbooks, the ToDo, design proposals, write-ups not yet cleared for release | Private Drive. Reviewed before any item is promoted to Public-Showcase. |
 | **Public-Showcase** | Sanitized portfolio: the Overview + Network Diagram decks, the `fenrir-lab-showcase` repo, cleared write-ups | **Only after** the sanitize HARD GATE passes. |
 

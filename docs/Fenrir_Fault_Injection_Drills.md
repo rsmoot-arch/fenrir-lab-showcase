@@ -1,26 +1,26 @@
 # Fenrir Fault-Injection (Break/Fix) Drills
 
 *Created 2026-12-02. A self-service troubleshooting range: a tool injects a realistic fault into
-the lab, hands Jason a task that makes the fault blatant, and he diagnoses and fixes it. Builds
+the lab, hands the operator a task that makes the fault blatant, to diagnose and fix. Builds
 diagnostic muscle across networking, switching, routing, firewall, Linux, and "hardware."*
 
 ---
 
-## Design decision — why it's automated, not Claude-driven
+## Design decision — why it's automated and self-contained
 
-The drill has to be **blind** (Jason shouldn't know which fault fired) and Claude **can't inject
-faults live**, because every change Claude makes is a visible tool call it has to surface — which
-would spoil the drill, and would also make Jason dependent on Claude being in the loop.
+The drill has to be **blind** (the operator shouldn't know which fault fired) and an assistant **can't inject
+faults live**, because every change an assistant makes is a visible tool call it has to surface — which
+would spoil the drill, and would also create a dependency on an assistant being in the loop.
 
-**So the model is a self-contained runner that Jason runs himself:**
-- Jason launches it → **it** picks a random scenario and applies the fault → the answer is sealed
-  until he asks to see it.
-- Claude is **never in the runtime loop**, which makes the permission problem disappear entirely.
-- Claude's role: **build the catalog + runner once**, then **coach** at runtime (Jason pastes
-  symptoms, Claude guides him Socratically) and **review** his method afterward.
+**So the model is a self-contained runner the operator runs:**
+- The operator launches it → **it** picks a random scenario and applies the fault → the answer is sealed
+  until it is requested.
+- No assistant is **ever in the runtime loop**, which makes the permission problem disappear entirely.
+- The assistant's role: **build the catalog + runner once**, then **coach** at runtime (the operator pastes
+  symptoms, the assistant guides Socratically) and **review** the method afterward.
 
-Blindness comes from the runner's own randomizer at run time — Jason installs it, but doesn't
-know which fault fires on a given run unless he reads the state file (honor system + a `reveal`
+Blindness comes from the runner's own randomizer at run time — the operator installs it, but doesn't
+know which fault fires on a given run unless the state file is read (honor system + a `reveal`
 command).
 
 ---
@@ -53,7 +53,7 @@ exact reverse and nothing is stranded. Reuses the "known-good baseline" idea fro
 audit playbooks (harden-audit, etc.): audits check compliance, drills inject faults, both lean on
 the same baseline.
 
-**The trigger is the point.** The runner hands Jason a realistic job; the fault surfaces when he
+**The trigger is the point.** The runner hands the operator a realistic job; the fault surfaces when they
 tries it. No guessing whether a drill is even active.
 
 ---
@@ -181,16 +181,16 @@ to Pump Master."*
 
 ---
 
-## Claude's role at runtime
+## The coaching role at runtime
 
-- **Coach, not solver.** When stuck, Jason pastes what he's seeing; Claude asks the next diagnostic
+- **Coach, not solver.** When stuck, the operator pastes what they're seeing; the coach asks the next diagnostic
   question (does it reach its gateway? what does `ip a` show? is the service running?) rather than
   handing the answer — matching the muscle-memory approach.
-- **Reviewer.** After a fix, Jason can paste his steps and Claude critiques the *method* (did he
+- **Reviewer.** After a fix, the operator can paste the steps and the coach critiques the *method* (did they
   check layer 1 → up the stack, or jump around?).
-- **Catalog author.** Claude keeps adding scenarios and raising difficulty over time.
+- **Catalog author.** The catalog keeps growing — scenarios added and difficulty raised over time.
 
-## Build plan (later, block-by-block with Jason at the keyboard)
+## Build plan (later, block-by-block at the keyboard)
 
 1. **Baseline + restore spine** — snapshot/restore for each target type (file backup, nmcli/netplan
    capture, OPNsense rule-state read, IOS `show run` capture). Safety first.

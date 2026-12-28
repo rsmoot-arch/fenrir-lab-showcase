@@ -98,7 +98,7 @@ Keep a layer map in mind for Fenrir: **host NIC (ens33) → local switch/VLAN (O
 3. **Diagnose:** `show access-lists` — **watch the hit counters**: the line incrementing on the failing test is the culprit. `show ip interface Gi0/0.11` tells **which ACL is applied in which direction**. Match the ACL direction to the traffic's direction (in vs out relative to the interface).
 4. **Fix:** reinsert/reorder the ACE; restore the trailing `permit`.
 5. **Teaches:** top-down ACL evaluation, inbound vs outbound, the implicit deny, and hit counters as the fastest ACL debugger.
-6. **Revert:** restore the original ACL from `pre-drill.cfg`. (ACLs are easy to strand yourself with — keep the CML console open.)
+6. **Revert:** restore the original ACL from `pre-drill.cfg`. (ACLs are easy to get stranded by — keep the CML console open.)
 
 ## Drill N6 — Firewall rule troubleshooting (OPNsense)
 

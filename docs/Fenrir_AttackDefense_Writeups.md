@@ -194,7 +194,7 @@ A password is a reusable key. From Kali, a ~10-line `imaplib` script logged into
 ## WRITE-UP 005 — Privilege Escalation via sudo GTFOBins (tar) on the Office Workstation
 
 ### The foothold
-Act II of the phish. The phish captured Keith's mailbox password; the natural next move is reuse → escalate. Keith (office admin) has a real login shell on `ws`, and like most people he reused his mail password for his workstation login — so the attacker SSHed from Kali straight into `ws` as `keith` with the phished password. That's the foothold: a shell on an enterprise machine, obtained with **one leaked credential and zero exploits**. (The login even banners `from 10.60.0.50` — Kali.)
+Act II of the phish. The phish captured Keith's mailbox password; the natural next move is reuse → escalate. Keith (office admin) has a real login shell on `ws`, and like most people, the user reused the mail password for the workstation login — so the attacker SSHed from Kali straight into `ws` as `keith` with the phished password. That's the foothold: a shell on an enterprise machine, obtained with **one leaked credential and zero exploits**. (The login even banners `from 10.60.0.50` — Kali.)
 
 ### The attack (red) — GTFOBins sudo escape
 1. **Enumerate.** `sudo -l` → `(root) /usr/bin/tar`. A narrow-looking grant that is secretly a full root shell.

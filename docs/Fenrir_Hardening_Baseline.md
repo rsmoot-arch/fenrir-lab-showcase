@@ -4,7 +4,7 @@ _Date: 2026-12-18. Internal governance doc. The hardening drills are the evidenc
 ## 1. General
 A hardening baseline is the known-good, minimal-attack-surface configuration each class of system must meet (CIS-benchmark style): only required services, locked-down remote access, default-deny networking, and auditable settings. Drift from the baseline is a finding.
 
-## 2. Our-system — host classes & baseline controls
+## 2. The system — host classes & baseline controls
 | Class | Hosts | Baseline controls |
 |---|---|---|
 | **Enterprise Linux (Fedora)** | `ws` | SSH only inbound (close the firewalld high-port range) **[PENDING — Drill 8]**; mDNS/avahi + LLMNR disabled ✅; SELinux enforcing ✅ |

@@ -189,6 +189,6 @@ Reimplement the detector against the **Wazuh API** instead of parsing `agent_con
 - Query: `GET /agents?status=disconnected` → parse with `jq`, emit the same log lines
   (decoder + rules stay identical).
 - Teaches API auth / JWT / jq — the "proper enterprise" pattern.
-- **Credential handling:** needs an API user/password in a cred file **Jason owns and
-  locks down** (e.g. `root:root 600`), never committed to git and never handled by Claude.
+- **Credential handling:** needs an API user/password in a cred file **the operator owns and
+  locks down** (e.g. `root:root 600`), never committed to git.
 - Keep the local version as the fallback (works even if the API is down).

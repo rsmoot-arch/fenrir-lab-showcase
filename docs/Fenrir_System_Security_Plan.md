@@ -30,9 +30,9 @@ The enterprise side follows the classic IT ordering **Confidentiality → Integr
 The two rankings are not academic. The most likely path to the OT process is **through ENT** — phishing or credential theft on the enterprise side, then lateral movement to the DMZ and down to OT. So the enterprise side's confidentiality and integrity are the first line of defense protecting OT **availability**, and the DMZ is the enforced chokepoint between them. (See `Fenrir_Threat_Model.md`.)
 
 ## 4. Roles & responsibilities
-- **Owner/operator:** Jason — sole operator; performs all changes, holds all credentials.
+- **Owner/operator:** a single operator — performs all changes, holds all credentials.
 - **AI agents (Loki/Heimdall/Mimir/Huginn):** advise-only, human-in-the-loop, never write to OT control.
-- **Assistant (Claude):** designs and reviews; never operates the live lab or handles key material.
+- **Assistant:** an AI assistant supports design and review; never operates the live lab or handles key material.
 
 ## 5. Control baseline — index of supporting programs
 | Area | Document |

@@ -43,7 +43,7 @@ Detect (IDS/Wazuh) → **Triage** (Huginn: what is this, how bad, what's the evi
 **Run:**
 1. Trigger a clear IT-side detection (Loki from Kali).
 2. `huginn latest` → read the verdict + the recommended next step.
-3. Make the call: approve → apply the OPNsense block yourself; or reject with a reason.
+3. Make the call: approve → apply the OPNsense block manually; or reject with a reason.
 4. Confirm the action had the intended effect, then undo it.
 
 **Teaches:** the human-in-the-loop discipline, writing/approving a bounded response, and why the AI must *propose* not *execute*. Guardrail: never wire this to auto-apply; never target an OT path. Revert: remove the OPNsense rule.

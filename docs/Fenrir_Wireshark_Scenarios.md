@@ -9,7 +9,7 @@ _A set of capture-and-analyze exercises tied to the lab's real traffic. Each sce
 - **Wireshark** (GUI) / **tshark** (CLI) / **tcpdump** (lightweight CLI) all capture frames off an interface. On a headless host, capture with `tcpdump -i <iface> -w cap.pcap` and open the `.pcap` in Wireshark later.
 - **Capture filter** (BPF, set *before* capture, limits what's recorded): `tcp port 502`. **Display filter** (set *after*, filters the view): `modbus`. Capture filters save disk; display filters explore.
 - **Where capture happens matters.** A switch only forwards a port its own traffic + broadcast/multicast unless a SPAN/mirror port is configured. In Fenrir, capture **on the host that sees the traffic** (e.g. on `pumps` for Modbus), which is the realistic OT approach anyway.
-- **Run as root** for capture (`sudo`). Add yourself to `wireshark`/`pcap` group to avoid it on a workstation.
+- **Run as root** for capture (`sudo`). Add the capture user to the `wireshark`/`pcap` group to avoid it on a workstation.
 - Encrypted protocols (SNMPv3, WireGuard, TLS) show the envelope, not the contents — that's a lesson in itself.
 
 ## 1. Modbus/TCP writes on the wire (the OT headline)

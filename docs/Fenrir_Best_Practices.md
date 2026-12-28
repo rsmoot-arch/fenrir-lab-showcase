@@ -19,7 +19,7 @@ Nothing crosses a zone unless a rule allows it. In this system: OPNsense is defa
 Automation never writes to a control device. In this system: the AI agents (Loki, Heimdall, Huginn, Mimir) surface findings and draft actions, but a person runs every one; the OT Modbus monitor and SNMP polling are read-only; containment on OT is manual and safety-first. Why: an automated block or lock on a live control system can cause the incident it was meant to prevent.
 
 ### 2.5 No secrets in git, ever
-Keys, passwords, and tokens never enter a repo or any Claude-authored file. In this system: secrets live in `~/.fenrir` on srv2; the operator types every credential; Ansible pulls from a vault, not plaintext. Why: a public repo plus a committed key is a breach waiting to be indexed.
+Keys, passwords, and tokens never enter a repo or any generated file. In this system: secrets live in `~/.fenrir` on srv2; the operator types every credential; Ansible pulls from a vault, not plaintext. Why: a public repo plus a committed key is a breach waiting to be indexed.
 
 ### 2.6 Deploy keys over long-lived tokens
 Prefer scoped, revocable credentials to broad standing ones. In this system: GitHub access uses an SSH deploy key scoped to the one repo rather than a long-lived personal access token; API keys are rotated and inventoried (`Fenrir_Expiring_Secrets.md`). Why: a scoped key that leaks costs one repo, not the whole account.

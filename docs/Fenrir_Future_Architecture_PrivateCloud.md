@@ -2,7 +2,7 @@
 _Drafted 2026-12-09 — NORTH-STAR / BACKBURNER. Build only after everything else, including the AI assistant, is complete. This captures intent so it's ready (and shows employers the direction) even before it's built._
 
 ## The vision
-Grow Fenrir from a single-laptop lab into a **home private cloud + a simulated multi-office WAN**, reachable from Jason's laptop anywhere, and wired into Cisco Modeling Labs so the cloud workloads live *behind* a real routed network. Models a company expanding to multiple offices, with real dynamic routing (OSPF / EIGRP / BGP) and secure site-to-site + remote-worker connectivity. Carries the Fenrir security discipline forward: default-deny segmentation, out-of-band management, VPN-only access (no exposed ports), secrets kept out of git.
+Grow Fenrir from a single-laptop lab into a **home private cloud + a simulated multi-office WAN**, reachable from the operator's laptop anywhere, and wired into Cisco Modeling Labs so the cloud workloads live *behind* a real routed network. Models a company expanding to multiple offices, with real dynamic routing (OSPF / EIGRP / BGP) and secure site-to-site + remote-worker connectivity. Carries the Fenrir security discipline forward: default-deny segmentation, out-of-band management, VPN-only access (no exposed ports), secrets kept out of git.
 
 ## The gate: compute (decide at buy-time on future prices)
 Everything else is configuration; the real constraint is a dedicated host (the Latitude can't carry this).
