@@ -47,9 +47,20 @@ The seven 62443 Foundational Requirements, briefly: identification & authenticat
 | **Respond** | IR plan + Heimdall/Huginn advise-only; firewall-block / account-lock playbooks |
 | **Recover** | DR backups + restore runbook; Ansible re-provision |
 
+## 4a. AI governance frameworks — the agentic-AI layer
+The AI stack (advise-only, read-only to OT, behind the safe-word HITL gate) is mapped to the AI-specific frameworks a reviewer now expects. The formal home is `Fenrir_AI_Risk_Assessment.md`; the model/SDK/key value chain is `Fenrir_AIBOM.md`.
+
+| Framework | Role | Fenrir evidence |
+|---|---|---|
+| **NIST AI RMF (AI 100-1)** | Govern / Map / Measure / Manage for AI systems | AI risk register (AI-1–AI-6); agents scoped advise-only; third-party risk (Govern 6 / Map 4 / Manage 3) via the AI-BOM + `Fenrir_External_Dependencies.md` |
+| **NIST GenAI Profile (AI 600-1)** | the 12 GenAI risk categories + ~400 actions | applicable risks (confabulation, data leakage, prompt injection, information integrity) tracked in the AI Risk Assessment; non-applicable ones marked N/A with rationale |
+| **ISO/IEC 42001:2023 (AIMS)** | AI management system — §6.1.2 AI risk assessment, §6.1.4 AI impact assessment, Annex A controls | the AI Risk Assessment satisfies §6.1.2 / §6.1.4; the agent-use policy + HITL gate align to Annex A objectives |
+| **OWASP Agentic Top 10 (ASI) + MITRE ATLAS** | agentic-AI threat taxonomy | agentic attack paths mapped in `Fenrir_Threat_Model.md` §4a (ASI01 / ASI02 / ASI05, multi-agent, value chain) |
+
 ## 5. Gap assessment (honest)
 - **✓ Detection catalog:** Wazuh rules map to MITRE ATT&CK for ICS (T0836, T0831, T1562.001 in use); the formal rule→technique catalog now exists (`Fenrir_Detection_Catalog.md`).
 - **✓ Risk register:** now a standing register with ratings (`Fenrir_Risk_Register.md`), beyond the threat-model capture.
+- **✓ AI governance:** the agentic-AI layer is mapped to NIST AI RMF, the GenAI Profile, OWASP Agentic (ASI) and ISO/IEC 42001 in `Fenrir_AI_Risk_Assessment.md`, with a model/SDK/key value chain in `Fenrir_AIBOM.md`.
 - **Partial — asset rigor:** criticality ratings now added to `Fenrir_Asset_Inventory.md`; firmware versions + MACs remain open (live data, pending a VMs-up capture via Netdisco). _(In progress.)_
 - **In progress — central identity:** FreeIPA (identity + Kerberos SSO + authoritative DNS + Dogtag CA) is now an active Phase-2 build, scoped to ENT/DMZ with OT excluded by design (`Fenrir_Identity_Services_Design.md`). Until it lands, rights are kept consistent by Ansible across hosts.
 - **Simulation limits:** real SL verification (62443-4-2 component testing) isn't possible on simulated PLCs; the mapping is architectural, not certified.

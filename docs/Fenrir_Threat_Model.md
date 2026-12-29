@@ -43,6 +43,19 @@ The enterprise and DMZ hosts run **Linux** — Debian (srv2), Rocky/RHEL-family 
 
 The blender adds an interlock-bypass and sensor-spoofing branch (see the blender attack-path reference); that detection arrives with the blender vendor-neutral alignment (back-burner).
 
+## 4a. Agentic-AI attack paths (the AI stack)
+The AI layer — Loki (red agent), Heimdall (blue agent), Huginn (triage), Mimir (RAG corpus) — runs on srv2, **advise-only and read-only to OT**, behind an out-of-band **safe-word human-in-the-loop gate**. Its threats are modeled against the **OWASP Agentic Security Initiative (ASI) Top 10** and **MITRE ATLAS**; the full assessment is `Fenrir_AI_Risk_Assessment.md`, and the model/SDK/key value chain is inventoried in `Fenrir_AIBOM.md`.
+
+| # | Threat | OWASP-Agentic (ASI) / ATLAS | Detection / control |
+|---|---|---|---|
+| AI-A1 | **Prompt injection / goal hijack** — an agent acts on attacker-controlled log or corpus content | ASI01 (agent control hijack) · ATLAS prompt injection | safe-word HITL gate; agents read-only to OT; corpus from sanitized sources only; input provenance (roadmap) |
+| AI-A2 | **Excessive agency / tool misuse** — an action beyond intended scope | ASI02 | advise-only; no OT-write tool wired; firewall-block / account-lock require human approval |
+| AI-A3 | **Memory / corpus poisoning** — tainted retrieval steers output | ASI05 | Mimir corpus sourced only from sanitized material; RAG citations surface provenance |
+| AI-A4 | **Inter-agent trust abuse** — one agent influences another (Loki↔Heimdall) | ASI (multi-agent) | agents isolated; no agent can unlock another; two-tier safe-word |
+| AI-A5 | **Model / API value-chain compromise** — tampered dependency or key theft | ATLAS · AI-BOM | keys scoped + rotated (`~/.fenrir`); AI-BOM tracks model + version; local Ollama fallback |
+
+This extends the enterprise supply-chain threats (E6/E9) to the AI value chain; the OT trees' rogue-agent branch is backstopped by the safe-word gate and the Modbus write-monitor (rule 100601).
+
 ## 5. Residual & next
 - **The ENT side is where to invest** — it's the realistic entry point; the OT-direct paths are low-likelihood and already backstopped by the hardwired trip.
 - The hardwired OT trip is the strongest OT control (network-independent) — proven on the pumps.

@@ -47,12 +47,13 @@ The two rankings are not academic. The most likely path to the OT process is **t
 | Incident response | `Fenrir_IR_Plan.md` |
 | Risk | `Fenrir_Risk_Register.md` + `Fenrir_Detection_Catalog.md` |
 | Threat model | `Fenrir_Threat_Model.md` |
+| AI governance | `Fenrir_AI_Risk_Assessment.md` + `Fenrir_AIBOM.md` |
 | Resilience | `Fenrir_Backup_Recovery_Plan.md` + `Fenrir_Contingency_SPOF.md` |
 | Release control | `Fenrir_Sanitize_Prep_Checklist.md` |
 | Architecture ref | `Fenrir_Purdue_Overlay.md`, `Fenrir_IP_Map.md`, `Fenrir_Per_VM_Wiring.md` |
 
 ## 6. Control-framework alignment
-Mapped against **NIST SP 800-82r3** and **ISA/IEC 62443** (zones & conduits, security levels), with **NIST CSF 2.0** as the function-level frame. The formal gap assessment lives in `Fenrir_Control_Framework_Mapping.md`.
+Mapped against **NIST SP 800-82r3** and **ISA/IEC 62443** (zones & conduits, security levels), with **NIST CSF 2.0** as the function-level frame. The formal gap assessment lives in `Fenrir_Control_Framework_Mapping.md`. The AI layer is additionally governed under **NIST AI RMF (AI 100-1)**, the **NIST GenAI Profile (AI 600-1)**, **ISO/IEC 42001:2023 (AIMS — §6.1.2 / §6.1.4)** and the **OWASP Agentic Top 10** — the AI management-system alignment and the AI risk/impact assessment live in `Fenrir_AI_Risk_Assessment.md`, with the AI value chain in `Fenrir_AIBOM.md`.
 
 ## 7. Maintenance
 Reviewed at each major lab change (per the lab-change gate) and before the public release. This SSP is updated whenever a supporting program is added or materially changed.
