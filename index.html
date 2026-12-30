@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fenrir — OT &amp; Enterprise Network Lab</title>
+<title>Fenrir: OT &amp; Enterprise Network Lab</title>
 <style>
   :root{
     --near:#20242A; --near2:#2B313A; --cream:#EFEAE1; --cream2:#E7E0D4;
@@ -189,8 +189,8 @@
   <div class="wrap">
     <div class="kicker">Enterprise / OT Cyber Range</div>
     <h1>Fenrir</h1>
-    <p class="lede">One lab, built and run two ways — as a network and as a target.</p>
-    <p class="say">A full-stack, segmented lab modeling an industrial frac site end to end: an enterprise office, a guarded DMZ, a supervisory command center, and a live process-control fleet. It is engineered like a production network and defended like a critical one — the same build demonstrates network engineering and OT security side by side.</p>
+    <p class="lede">One lab, built and run two ways, as a network and as a target.</p>
+    <p class="say">A full-stack, segmented lab modeling an industrial frac site end to end: an enterprise office, a guarded DMZ, a supervisory command center, and a live process-control fleet. It is engineered like a production network and defended like a critical one, and the same build demonstrates network engineering and OT security side by side.</p>
     <div class="chips">
       <div class="chip"><b>5</b><span>Trust zones</span></div>
       <div class="chip"><b>14</b><span>Hosts / nodes</span></div>
@@ -210,37 +210,37 @@
   <div class="wrap">
     <div class="eyebrow">How to read this lab</div>
     <h2 class="sec-h">Two disciplines, one build</h2>
-    <p class="sec-sub">Fenrir is presented once and read through two lenses. Most of what the lab contains counts twice — segmentation is a design choice <em>and</em> a control; automation is NetOps <em>and</em> drift detection; monitoring is operations <em>and</em> detection. The split below is for navigation, not separation.</p>
+    <p class="sec-sub">Fenrir is presented once and read through two lenses. Most of what the lab contains counts twice: segmentation is a design choice <em>and</em> a control; automation is NetOps <em>and</em> drift detection; monitoring is operations <em>and</em> detection. The split below is for navigation, not separation.</p>
     <div class="lenses">
       <div class="lens net">
         <h3><span class="tag">Net</span> Network Engineering</h3>
-        <p class="role">Designing, addressing, routing, automating and monitoring a multi-zone network — CCNA / CCNP-aligned, with a NetDevOps layer on top.</p>
+        <p class="role">Designing, addressing, routing, automating and monitoring a multi-zone network: CCNA / CCNP-aligned, with a NetDevOps layer on top.</p>
         <ul>
-          <li><b>Routing &amp; switching</b> — inter-VLAN routing on IOS (router-on-a-stick), L2 switching, ACLs, static routes, a point-to-point transit link</li>
-          <li><b>Segmentation</b> — VLANs, zoned subnets, an out-of-band management plane</li>
-          <li><b>Perimeter</b> — multi-leg OPNsense firewall governing WAN / ENT / DMZ / transit / OOB</li>
-          <li><b>Encrypted transport</b> — WireGuard site-to-site tunnels into the fleet</li>
-          <li><b>Automation &amp; source-of-truth</b> — NetBox IPAM, Oxidized config versioning, Ansible dynamic inventory, Batfish validation</li>
-          <li><b>Monitoring &amp; discovery</b> — LibreNMS, Netdisco, SNMPv3 over the OOB plane</li>
-          <li><b>Services</b> — DNS, DHCP, internal PKI / CA, FreeIPA identity</li>
+          <li><b>Routing &amp; switching</b>: inter-VLAN routing on IOS (router-on-a-stick), L2 switching, ACLs, static routes, a point-to-point transit link</li>
+          <li><b>Segmentation</b>: VLANs, zoned subnets, an out-of-band management plane</li>
+          <li><b>Perimeter</b>: multi-leg OPNsense firewall governing WAN / ENT / DMZ / transit / OOB</li>
+          <li><b>Encrypted transport</b>: WireGuard site-to-site tunnels into the fleet</li>
+          <li><b>Automation &amp; source-of-truth</b>: NetBox IPAM, Oxidized config versioning, Ansible dynamic inventory, Batfish validation</li>
+          <li><b>Monitoring &amp; discovery</b>: LibreNMS, Netdisco, SNMPv3 over the OOB plane</li>
+          <li><b>Services</b>: DNS, DHCP, internal PKI / CA, FreeIPA identity</li>
         </ul>
       </div>
       <div class="lens sec">
         <h3><span class="tag">Sec</span> OT &amp; Enterprise Security</h3>
-        <p class="role">Defending the same network as a critical system — zoned to the Purdue model, monitored, and exercised with real attack-and-recover drills.</p>
+        <p class="role">Defending the same network as a critical system: zoned to the Purdue model, monitored, and exercised with real attack-and-recover drills.</p>
         <ul>
-          <li><b>Architecture</b> — Purdue model, IEC 62443 zones &amp; conduits, control-plane isolation, availability-first categorization</li>
-          <li><b>Detection</b> — Wazuh SIEM / HIDS and a purpose-built OT Modbus IDS watching for unsafe writes</li>
-          <li><b>Threat-informed defense</b> — coverage mapped to MITRE ATT&amp;CK for ICS</li>
-          <li><b>Identity &amp; crypto</b> — FreeIPA, Kerberos, an internal certificate authority, TLS everywhere</li>
-          <li><b>Purple team</b> — a constrained red agent (Loki) vs. a defensive agent (Heimdall) behind a safe-word gate</li>
-          <li><b>Governance</b> — system security plan, threat model, incident response, audit program, asset inventory</li>
-          <li><b>Resilience</b> — chaos / game-day drills: break it on purpose, then recover by hand</li>
+          <li><b>Architecture</b>: Purdue model, IEC 62443 zones &amp; conduits, control-plane isolation, availability-first categorization</li>
+          <li><b>Detection</b>: Wazuh SIEM / HIDS and a purpose-built OT Modbus IDS watching for unsafe writes</li>
+          <li><b>Threat-informed defense</b>: coverage mapped to MITRE ATT&amp;CK for ICS</li>
+          <li><b>Identity &amp; crypto</b>: FreeIPA, Kerberos, an internal certificate authority, TLS everywhere</li>
+          <li><b>Purple team</b>: a constrained red agent (Loki) vs. a defensive agent (Heimdall) behind a safe-word gate</li>
+          <li><b>Governance</b>: system security plan, threat model, incident response, audit program, asset inventory</li>
+          <li><b>Resilience</b>: chaos / game-day drills: break it on purpose, then recover by hand</li>
         </ul>
       </div>
     </div>
     <div class="bridge">
-      <b>Where they meet.</b> The firewall and router enforce a segmentation design that Batfish then <em>formally proves</em> (command center and fleet cannot reach each other). NetBox is both the network's source-of-truth and the baseline that config drift is measured against. The OOB plane is clean network hygiene and a monitoring channel that stays up during an incident. That overlap is the point — it is why one lab can speak to a networking role and a security role at the same time.
+      <b>Where they meet.</b> The firewall and router enforce a segmentation design that Batfish then <em>formally proves</em> (command center and fleet cannot reach each other). NetBox is both the network's source-of-truth and the baseline that config drift is measured against. The OOB plane is clean network hygiene and a monitoring channel that stays up during an incident. That overlap is the point, and it is why one lab can speak to a networking role and a security role at the same time.
     </div>
   </div>
 </section>
@@ -250,7 +250,7 @@
   <div class="wrap">
     <div class="eyebrow">See what's going on</div>
     <h2 class="sec-h">Architecture at a glance</h2>
-    <p class="sec-sub">North-south from the office to the fleet floor. Every zone is a separate subnet; crossings are mediated by the OPNsense firewall or the OT router's ACLs. The management plane is out-of-band by design.</p>
+    <p class="sec-sub">North-south from the office to the fleet floor. Every zone is a separate subnet, and crossings are mediated by the OPNsense firewall or the OT router's ACLs. The management plane is out-of-band by design.</p>
     <div class="diagram-card">
       <svg viewBox="0 0 980 760" width="100%" role="img" aria-label="Fenrir zone architecture diagram">
         <defs>
@@ -277,7 +277,7 @@
 
         <!-- OPNsense firewall bar -->
         <rect x="30" y="158" width="920" height="40" rx="8" fill="#20242A" stroke="#B8482C" stroke-width="1.6"/>
-        <text x="48" y="183" font="700 13px Georgia,serif" fill="#fff" style="font:700 13px Georgia,serif">OPNsense — stateful firewall</text>
+        <text x="48" y="183" font="700 13px Georgia,serif" fill="#fff" style="font:700 13px Georgia,serif">OPNsense: stateful firewall</text>
         <text x="372" y="183" class="ip" fill="#C9C2b6">WAN · ENT · DMZ · TRANSIT · OOB legs · north-south policy</text>
         <line x1="150" y1="142" x2="150" y2="158" stroke="#B8482C" stroke-width="1.4"/>
         <line x1="150" y1="198" x2="150" y2="214" stroke="#B8482C" stroke-width="1.4"/>
@@ -339,7 +339,7 @@
         <tr><td class="z">OOB Management</td><td><code>192.168.56.0/24</code></td><td>VMnet2</td><td>OPNsense .2</td><td>LibreNMS + Netdisco monitoring plane</td></tr>
       </tbody>
     </table>
-    <p class="sec-sub" style="margin-top:20px">📄 <a href="https://github.com/rsmoot-arch/fenrir-lab-showcase/blob/main/docs/Fenrir_Lab_Network_Diagram.pdf">View the full network diagram (PDF)</a> — the complete multi-page walkthrough: zones and addressing, firewall rules, inter-VLAN routing, the out-of-band management plane, and the autonomous defensive playbooks.</p>
+    <p class="sec-sub" style="margin-top:20px">📄 <a href="https://github.com/rsmoot-arch/fenrir-lab-showcase/blob/main/docs/Fenrir_Lab_Network_Diagram.pdf">View the full network diagram (PDF)</a>: the complete multi-page walkthrough: zones and addressing, firewall rules, inter-VLAN routing, the out-of-band management plane, and the autonomous defensive playbooks.</p>
   </div>
 </section>
 
@@ -348,21 +348,21 @@
   <div class="wrap">
     <div class="eyebrow">What's inside</div>
     <h2 class="sec-h">Capability areas</h2>
-    <p class="sec-sub">The repository is organized into the areas below. Each is tagged by the lens it speaks to — networking, security, or both.</p>
+    <p class="sec-sub">The repository is organized into the areas below. Each is tagged by the lens it speaks to, networking, security, or both.</p>
     <div class="banner">
       <span>⚑</span>
-      <div><b>Now published.</b> The full, sanitized writeups are live — browse them in the Documentation section below, or in the <code>docs/</code> folder of the repository. The capability areas here are the thematic overview.</div>
+      <div><b>Now published.</b> The full, sanitized writeups are live, so browse them in the Documentation section below, or in the <code>docs/</code> folder of the repository. The capability areas here are the thematic overview.</div>
     </div>
     <div class="cards">
 
       <div class="card"><div class="lenspills"><span class="pill net">Net</span><span class="pill sec">Sec</span></div>
         <h4>Architecture &amp; Segmentation</h4>
-        <p>The zone model end to end — Purdue levels, IEC 62443 zones &amp; conduits, addressing and interfaces.</p>
+        <p>The zone model end to end: Purdue levels, IEC 62443 zones &amp; conduits, addressing and interfaces.</p>
         <div class="inside"><b>Inside</b>Zone model · IP / interface map · living network map</div></div>
 
       <div class="card"><div class="lenspills"><span class="pill net">Net</span></div>
         <h4>Routing &amp; Switching</h4>
-        <p>Inter-VLAN routing on Cisco IOS in CML — router-on-a-stick, ACLs, SVIs, a transit link.</p>
+        <p>Inter-VLAN routing on Cisco IOS in CML: router-on-a-stick, ACLs, SVIs, a transit link.</p>
         <div class="inside"><b>Inside</b>OT-R1 / OT-SW1 configs · ACL reference · routing notes</div></div>
 
       <div class="card"><div class="lenspills"><span class="pill net">Net</span><span class="pill sec">Sec</span></div>
@@ -377,12 +377,12 @@
 
       <div class="card"><div class="lenspills"><span class="pill net">Net</span><span class="pill sec">Sec</span></div>
         <h4>Monitoring &amp; Discovery</h4>
-        <p>Who's on the network and how it's behaving — polled out-of-band, kept off the control plane.</p>
+        <p>Who's on the network and how it's behaving: polled out-of-band, kept off the control plane.</p>
         <div class="inside"><b>Inside</b>LibreNMS · Netdisco · SNMPv3 standard</div></div>
 
       <div class="card"><div class="lenspills"><span class="pill net">Net</span><span class="pill sec">Sec</span></div>
         <h4>Identity, DNS &amp; Crypto</h4>
-        <p>Central identity and an internal trust chain — the services layer the rest of the lab leans on.</p>
+        <p>Central identity and an internal trust chain: the services layer the rest of the lab leans on.</p>
         <div class="inside"><b>Inside</b>FreeIPA · Kerberos · internal PKI / CA · TLS</div></div>
 
       <div class="card"><div class="lenspills"><span class="pill sec">Sec</span></div>
@@ -397,17 +397,17 @@
 
       <div class="card"><div class="lenspills"><span class="pill sec">Sec</span></div>
         <h4>Governance &amp; Risk</h4>
-        <p>The paperwork a real OT environment needs — written to fit this lab, not copied from a template.</p>
+        <p>The paperwork a real OT environment needs, written to fit this lab, not copied from a template.</p>
         <div class="inside"><b>Inside</b>SSP · threat model · IR plan · audit program</div></div>
 
       <div class="card"><div class="lenspills"><span class="pill net">Net</span><span class="pill sec">Sec</span></div>
         <h4>Operations &amp; Resilience</h4>
-        <p>Day-to-day running and deliberate failure — break the lab on purpose, then recover it by hand.</p>
+        <p>Day-to-day running and deliberate failure: break the lab on purpose, then recover it by hand.</p>
         <div class="inside"><b>Inside</b>Operations manual · runbooks · chaos / game-day</div></div>
 
       <div class="card"><div class="lenspills"><span class="pill net">Net</span><span class="pill sec">Sec</span></div>
         <h4>Diagrams &amp; Demo</h4>
-        <p>The visual layer — network and zone diagrams, dashboards, and a captured attack-to-recovery clip.</p>
+        <p>The visual layer: network and zone diagrams, dashboards, and a captured attack-to-recovery clip.</p>
         <div class="inside"><b>Inside</b>Diagrams · screenshots · demo GIF</div></div>
 
       <div class="card" style="border-style:dashed;background:#FBF8F2"><div class="lenspills"><span class="pill net">Net</span></div>
@@ -453,11 +453,11 @@
   <div class="wrap">
     <div class="eyebrow">The framework</div>
     <h2 class="sec-h">How the repository is laid out</h2>
-    <p class="sec-sub">The documents themselves are published — see the Documentation section below. The skeleton here shows how the repository is organized by theme.</p>
+    <p class="sec-sub">The documents themselves are published, see the Documentation section below. The skeleton here shows how the repository is organized by theme.</p>
     <div class="tree-wrap">
       <h3>fenrir-lab-showcase</h3>
       <p>Public repository · private configs &amp; secrets stay in a separate, closed repo</p>
-<pre class="tree"><span class="r">README.md</span>                        <span class="c"># the front door — this page, in markdown</span>
+<pre class="tree"><span class="r">README.md</span>                        <span class="c"># the front door: this page, in markdown</span>
 <span class="d">architecture/</span>                    <span class="c"># zone model · IP/interface map · diagrams</span>
 <span class="d">networking/</span>                      <span class="c"># routing &amp; switching · firewall · wireguard</span>
 <span class="d">automation/</span>                      <span class="c"># netbox · oxidized · ansible · batfish</span>
@@ -478,7 +478,7 @@
   <div class="wrap">
     <div class="eyebrow">The writeups</div>
     <h2 class="sec-h">Documentation &amp; programs</h2>
-    <p class="sec-sub">The full, sanitized writeups behind the lab — published and browsable. Each title opens the rendered document in the repository.</p>
+    <p class="sec-sub">The full, sanitized writeups behind the lab: published and browsable. Each title opens the rendered document in the repository.</p>
     <div class="cards">
       <div class="card"><h4>Security program</h4><ul class="doclist"><li><a href="https://github.com/rsmoot-arch/fenrir-lab-showcase/blob/main/docs/Fenrir_System_Security_Plan.md">System Security Plan (SSP)</a></li><li><a href="https://github.com/rsmoot-arch/fenrir-lab-showcase/blob/main/docs/Fenrir_Threat_Model.md">Threat Model &amp; Attack Tree</a></li><li><a href="https://github.com/rsmoot-arch/fenrir-lab-showcase/blob/main/docs/Fenrir_Vulnerability_Management.md">Vulnerability Management</a></li><li><a href="https://github.com/rsmoot-arch/fenrir-lab-showcase/blob/main/docs/Fenrir_Hardening_Baseline.md">Hardening Baseline</a></li><li><a href="https://github.com/rsmoot-arch/fenrir-lab-showcase/blob/main/docs/Fenrir_Logging_Monitoring_Policy.md">Logging &amp; Monitoring Policy</a></li><li><a href="https://github.com/rsmoot-arch/fenrir-lab-showcase/blob/main/docs/Fenrir_Access_Control_Identity.md">Access Control &amp; Identity</a></li><li><a href="https://github.com/rsmoot-arch/fenrir-lab-showcase/blob/main/docs/Fenrir_Detection_Catalog.md">Detection Catalog</a></li><li><a href="https://github.com/rsmoot-arch/fenrir-lab-showcase/blob/main/docs/Fenrir_Control_Framework_Mapping.md">Control Framework Mapping</a></li><li><a href="https://github.com/rsmoot-arch/fenrir-lab-showcase/blob/main/docs/Fenrir_Risk_Register.md">Risk Register</a></li><li><a href="https://github.com/rsmoot-arch/fenrir-lab-showcase/blob/main/docs/Fenrir_AI_Risk_Assessment.md">AI Risk Assessment</a></li><li><a href="https://github.com/rsmoot-arch/fenrir-lab-showcase/blob/main/docs/Fenrir_AIBOM.md">AI Bill of Materials (AI-BOM)</a></li><li><a href="https://github.com/rsmoot-arch/fenrir-lab-showcase/blob/main/docs/Fenrir_Audit_Program.md">Audit Program</a></li></ul></div>
       <div class="card"><h4>System resiliency</h4><ul class="doclist"><li><a href="https://github.com/rsmoot-arch/fenrir-lab-showcase/blob/main/docs/Fenrir_Contingency_SPOF.md">Contingency / SPOF Analysis</a></li><li><a href="https://github.com/rsmoot-arch/fenrir-lab-showcase/blob/main/docs/Fenrir_Disaster_Recovery_Plan.md">Backup &amp; Recovery (DR) Plan</a></li><li><a href="https://github.com/rsmoot-arch/fenrir-lab-showcase/blob/main/docs/Fenrir_CBOM.md">Cryptography Bill of Materials</a></li><li><a href="https://github.com/rsmoot-arch/fenrir-lab-showcase/blob/main/docs/Fenrir_Key_Management.md">Key Management</a></li><li><a href="https://github.com/rsmoot-arch/fenrir-lab-showcase/blob/main/docs/Fenrir_External_Dependencies.md">External Dependencies & Services</a></li><li><a href="https://github.com/rsmoot-arch/fenrir-lab-showcase/blob/main/docs/Fenrir_Data_Classification.md">Data Classification</a></li></ul></div>
@@ -497,7 +497,7 @@
       <div>
         <div class="eyebrow">About</div>
         <h2 class="sec-h" style="margin-bottom:18px">Why this lab exists</h2>
-        <p>Fenrir is a hands-on, end-to-end OT and enterprise network built to demonstrate production-grade network engineering and the security practices a critical environment demands — not in slides, but in a lab that routes, filters, monitors, detects, and recovers for real.</p>
+        <p>Fenrir is a hands-on, end-to-end OT and enterprise network built to demonstrate production-grade network engineering and the security practices a critical environment demands, not in slides, but in a lab that routes, filters, monitors, detects, and recovers for real.</p>
         <p>It is deliberately all-encompassing: the same build stands up to a networking interview and a security interview, because it was designed and operated as both. Every component here is working infrastructure, modeled on a real industrial frac site.</p>
       </div>
       <div class="factbox">

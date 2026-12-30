@@ -1,12 +1,12 @@
-# Fenrir Lab — Drill 6 Command Reference (OT: Modbus)
+# Fenrir Lab: Drill 6 Command Reference (OT: Modbus)
 
-Companion to `Fenrir_Drill_Commands.md` (Drills 1-5) — kept as its own file so the
+Companion to `Fenrir_Drill_Commands.md` (Drills 1-5): kept as its own file so the
 validated 1-5 command blocks weren't touched. Fold into the main file later if wanted.
 Narrative + findings: `Fenrir_AttackDefense_Writeups.md` (WRITE-UP 006).
 
 ---
 
-## Drill 6 — Modbus Setpoint / Safety-Parameter Manipulation (OT) (status: COMPLETE 2026-12-09)
+## Drill 6: Modbus Setpoint / Safety-Parameter Manipulation (OT) (status: COMPLETE 2026-12-09)
 
 # Scenario (Option B): attacker already on a COMPROMISED Pump Master (fleet HMI/C2,
 # 10.55.2.20 / wg0 10.99.0.1). Target: frac pump PLC unit 50, Modbus/TCP 10.1.50.50:502

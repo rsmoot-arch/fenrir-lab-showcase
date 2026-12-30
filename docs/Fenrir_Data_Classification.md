@@ -1,13 +1,13 @@
-# Fenrir Lab — Data Classification Policy
+# Fenrir Lab: Data Classification Policy
 _Date: 2026-12-18. Formalizes the four data tiers the CBOM references. Internal governance doc._
 
-## 1. General — what and why
+## 1. General: what and why
 Data classification assigns every artifact a handling tier so that sharing, storage, and the
 pre-release sanitize decisions are consistent and defensible. It is the backbone of the clean-room
 discipline: it says, up front, what may ever go public and what never can. Each tier defines **who may
 see it**, **where it may live**, and **what must happen before it moves outward**.
 
-## 2. This system — the four tiers
+## 2. This system: the four tiers
 | Tier | What it covers (Fenrir) | Handling |
 |---|---|---|
 | **OT-Operational** | Live control/process data, Modbus/CAN register maps, control logic, pump/blender internals, detailed OT topology and addressing | **Never public.** Private lab/Drive only. The sanitize HARD GATE exists to keep this out of any public artifact. |

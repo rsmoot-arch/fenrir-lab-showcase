@@ -1,17 +1,17 @@
-# Fenrir Lab — Drill Command Reference
+# Fenrir Lab: Drill Command Reference
 
 Copy-paste command reference for the offensive drills, one section per drill.
 Each section is filled in once that drill has been run and validated live.
 Companion to `Fenrir_AttackDefense_Writeups.md` (the narrative + findings) and
 `Fenrir_Offensive_Expansion_Roadmap.md` (the plan).
 
-Lab only — every command targets a host inside the isolated range.
+Lab only: every command targets a host inside the isolated range.
 Kali (10.60.0.50) is the attack box. Targets live on the OT/DMZ hosts.
 
 ---
 
-## Drill 1 — SQL Injection  (status: COMPLETE 2026-12-04)
-**Target:** Well Records Portal — Flask + SQLite on `srv` (10.70.0.10:8000)
+## Drill 1: SQL Injection  (status: COMPLETE 2026-12-04)
+**Target:** Well Records Portal: Flask + SQLite on `srv` (10.70.0.10:8000)
 
 ```bash
 # --- 0. Readiness (portal is a systemd service now, so it's already running) ---
@@ -49,14 +49,14 @@ curl -s -G "http://10.70.0.10:8000/search" --data-urlencode "q=zzz UNION SELECT 
 **Blue-side catch:** Wazuh rule **31103 "SQL injection attempt"** (level 7), via the
 portal access log (`/var/log/wellportal/access.log`, apache format) watched by the
 `srv` agent. **Gap:** GET `/search` is caught (payload in the URL); POST `/login`
-is not (payload in the body) — needs a WAF. **Real fix:** parameterized queries.
+is not (payload in the body), needs a WAF. **Real fix:** parameterized queries.
 
 ---
 
-## Drill 2 — Denial of Service (Enterprise)  (status: COMPLETE 2026-12-05)
+## Drill 2: Denial of Service (Enterprise)  (status: COMPLETE 2026-12-05)
 **Tool:** hping3 (SYN flood)   **Target:** the throwaway portal, `srv` 10.70.0.10:8000
 **NOTE:** This is the *enterprise* DoS. The *OT* DoS (Modbus flood vs a pump) is a
-separate, later drill — never flood the fleet control as part of this one.
+separate, later drill: never flood the fleet control as part of this one.
 
 ```bash
 # --- Pre-flight (Kali) ---
@@ -73,7 +73,7 @@ sudo hping3 -S -p 8000 --flood 10.70.0.10
 ```
 
 **Blue-side check (OPNsense):**
-- `Firewall -> Diagnostics -> States`, filter `10.70.0.10` — watch the entry count
+- `Firewall -> Diagnostics -> States`, filter `10.70.0.10`: watch the entry count
   during a flood. Baseline ~70; an unmitigated flood hit **131,279** in ~15s.
 - `Firewall -> Settings -> Advanced -> Firewall Maximum States` = **200,500** (the
   ceiling the whole firewall shares). The unmitigated flood ate ~65% of it.
@@ -98,9 +98,9 @@ per-source connection rate so a flood *alerts*, instead of only being absorbed.
 
 ---
 
-## Drill 3 — Man-in-the-Middle: ARP + DNS Spoofing  (status: COMPLETE 2026-12-06)
+## Drill 3: Man-in-the-Middle: ARP + DNS Spoofing  (status: COMPLETE 2026-12-06)
 **Tool:** bettercap   **Targets:** ws (10.60.0.20) and the ENT gateway (10.60.0.1), all on ENT/VMnet3
-**NOTE:** L2 attack — only works inside one broadcast domain. Kali can MITM the ENT LAN; it CANNOT
+**NOTE:** L2 attack: only works inside one broadcast domain. Kali can MITM the ENT LAN; it CANNOT
 reach the Command Center/fleet (behind OT-R1, and WireGuard-encrypted). This is the enterprise-side drill.
 
 ```bash
@@ -139,7 +139,7 @@ sudo python3 -m http.server 80
 # on ws:  http://example.com  -> Kali's page (GET logged)   |   https://example.com -> cert error (HSTS wall)
 ```
 
-**Teardown (ALWAYS — never leave the lab poisoned):**
+**Teardown (ALWAYS: never leave the lab poisoned):**
 ```
 # in bettercap:
 arp.spoof off
@@ -147,7 +147,7 @@ dns.spoof off
 # Ctrl+C the http.server. On ws confirm: arp -a shows the real gateway MAC again, and internet works.
 ```
 
-**Blue side — detect the L2 attack the perimeter IDS can't see:**
+**Blue side: detect the L2 attack the perimeter IDS can't see:**
 ```bash
 # Sensor on the segment (ws, Fedora). NOTE the dnf proxy gotcha on direct-internet boxes:
 sudo dnf install -y arpwatch --setopt='proxy=' --setopt=ip_resolve=4 --disablerepo="*" --enablerepo="fedora,updates"
@@ -184,14 +184,14 @@ sudo ip neigh replace 10.60.0.1 lladdr 00:0c:29:a4:fa:28 dev ens33 nud permanent
 ip neigh show 10.60.0.1           # PERMANENT + real MAC; holds under a live spoof
 ```
 **Full fix:** pin BOTH ends (ws + a static mapping on OPNsense), or move critical hosts behind the managed
-switch for Dynamic ARP Inspection. The ENT segment is a VMware vSwitch — no DAI there.
+switch for Dynamic ARP Inspection. The ENT segment is a VMware vSwitch, no DAI there.
 
 **Blue-side catch:** Wazuh rule **100210** (level 10, T1557.002) via arpwatch on ws -> journald -> agent.
-**Gap the drill exposed:** the perimeter IDS/SIEM is blind to intra-segment L2 attacks — detection must live
+**Gap the drill exposed:** the perimeter IDS/SIEM is blind to intra-segment L2 attacks, so detection must live
 on the segment.
 
 ---
-## Drill 4 — Internal Phishing (GoPhish)  (status: COMPLETE 2026-12-08)
+## Drill 4: Internal Phishing (GoPhish)  (status: COMPLETE 2026-12-08)
 
 # Target: Keith (office admin), keith@fraclab.lan. Victim reads mail on ws (ENT);
 # landing page on Kali (ENT) so the click->capture stays on-segment (no firewall in path).
@@ -310,7 +310,7 @@ python3 ~/imap_login.py 10.70.0.10 keith        # live -> Wazuh > Threat Hunting
 # The fix that actually STOPS this: MFA on mailboxes -- a stolen password alone must not be a complete key.
 
 ---
-## Drill 5 — Privilege Escalation (sudo GTFOBins)  (status: COMPLETE 2026-12-09)
+## Drill 5: Privilege Escalation (sudo GTFOBins)  (status: COMPLETE 2026-12-09)
 
 # Chains off the phish: phished mail password reused for the ws login -> low-priv shell -> local root.
 
@@ -367,7 +367,7 @@ sudo rm /etc/sudoers.d/20-keith-backup
 # NEXT priv-esc (#3 on the to-do): known-CVE local root -> PwnKit (CVE-2021-4034) / Sudo Baron Samedit.
 
 
-## Privilege Escalation #2 — Writable Root-Run Script  (status: COMPLETE 2026-12-12)
+## Privilege Escalation #2: Writable Root-Run Script  (status: COMPLETE 2026-12-12)
 # Write-up 008. Same keith foothold (no sudo). Root via a WORLD-WRITABLE script executed by a
 # ROOT systemd timer. T1053 (Scheduled Task/Job) + T1548 (Abuse Elevation). The complement to
 # Drill 5: there the misconfig was sudo, here it's file perms on a scheduled job.
@@ -442,7 +442,7 @@ sudo rm -f /opt/.rootbash /tmp/rootbash
 # deeper: run the unit as a non-root service account if it doesn't need root; or systemd sandbox (ProtectSystem=strict).
 
 
-## Privilege Escalation #3 — PwnKit (CVE-2021-4034), DETECTION on a patched fleet  (status: COMPLETE 2026-12-12)
+## Privilege Escalation #3: PwnKit (CVE-2021-4034), DETECTION on a patched fleet  (status: COMPLETE 2026-12-12)
 # Write-up 009. Run as a detection drill, NOT a live exploit (no exploit code): ws is FC45/polkit-127,
 # past the 0.120 fix and not downgradable, so the attempt is detected instead of re-creating the bug.
 # Chose this over (A) a purpose-built vuln box and (B) a source-built vuln pkexec. T1068 / T1548.001.
@@ -498,7 +498,7 @@ sudo grep "Rule: 100530" /var/ossec/logs/alerts/alerts.log | tail
 # --- E. Honest caveat ---
 # A PATCHED pkexec makes a FAILED attempt near-silent (fix rejects argc==0 early). journald catches a
 # VULNERABLE host loudly (higher-value: the pre-patch window); the raw argc==0 execve on a patched box
-# needs auditd -> the deferred follow-up above. Patch hygiene is the primary control; detection is layered on top.
+# needs auditd -> the deferred follow-up above. Patch hygiene is the primary control, detection is layered on top.
 
 ---
 

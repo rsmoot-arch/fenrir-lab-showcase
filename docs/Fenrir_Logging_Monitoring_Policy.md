@@ -1,10 +1,10 @@
-# Fenrir Lab — Logging & Monitoring Policy
+# Fenrir Lab: Logging & Monitoring Policy
 _Date: 2026-12-18. Internal governance doc._
 
 ## 1. General
 Logging & monitoring defines what events are recorded, how long they are kept, how they are reviewed, and
 how anomalies raise alerts. The goal is that nothing security-relevant happens without a record, and that
-the record is actually watched — including watching the monitor itself.
+the record is actually watched, including watching the monitor itself.
 
 ## 2. The system
 - **SIEM:** Wazuh (`siem`) is the central log + alert engine; agents on every managed host forward events;
@@ -26,7 +26,7 @@ the record is actually watched — including watching the monitor itself.
 4. **Alert tiers:** CRITICAL = OT safety-parameter tamper / interlock bypass; HIGH = auth/priv-esc,
    lateral movement; MEDIUM/LOW = health and hygiene.
 5. **Monitor-the-monitor (required):** because the SIEM can fail silently (analysisd stopped while the
-   manager ran — observed 2026-12-16), a **SIEM-health alarm runs off-SIEM and alerts through an
+   manager ran, observed 2026-12-16), a **SIEM-health alarm runs off-SIEM and alerts through an
    independent channel** (loud local marker on the OOB monitor). Companion reliability alarms:
    backup-freshness and TLS-cert expiry _(all three pending build)_.
 

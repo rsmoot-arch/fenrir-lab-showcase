@@ -1,23 +1,23 @@
-# Fenrir Lab — Key Management & Approved-Cryptography Policy
+# Fenrir Lab: Key Management & Approved-Cryptography Policy
 _Date: 2026-12-18. The policy the CBOM is measured against. Internal governance doc. Contains NO key material._
 
 ## 1. General
 Key management governs how cryptographic material is generated, stored, rotated, and retired, and which
 algorithms are approved. It exists so that every cryptographic asset in the lab has a known owner, a known
-storage location, and a known end-of-life — and so the CBOM can be checked against a standard instead of
+storage location, and a known end-of-life: and so the CBOM can be checked against a standard instead of
 against opinion.
 
 ## 2. Approved algorithms (aligned to the CBOM + NIST)
-- **Symmetric / AEAD:** AES-256, ChaCha20-Poly1305 — quantum-resistant at 256-bit; approved.
-- **Hashing / integrity:** SHA-256 / SHA-384 / SHA-512 — approved.
-- **Asymmetric, current:** Ed25519 (SSH), RSA-2048+ / ECDSA P-256+ (TLS) — approved **now**, but flagged
+- **Symmetric / AEAD:** AES-256, ChaCha20-Poly1305: quantum-resistant at 256-bit; approved.
+- **Hashing / integrity:** SHA-256 / SHA-384 / SHA-512: approved.
+- **Asymmetric, current:** Ed25519 (SSH), RSA-2048+ / ECDSA P-256+ (TLS): approved **now**, but flagged
   quantum-vulnerable; on the migration clock below.
 - **Post-quantum forward path (hybrid KEX):** SSH `mlkem768x25519`, TLS `X25519MLKEM768`, WireGuard
-  Rosenpass — per NIST **FIPS 203 (ML-KEM) / 204 (ML-DSA) / 205 (SLH-DSA)** and **IR 8547**: deprecate
+  Rosenpass: per NIST **FIPS 203 (ML-KEM) / 204 (ML-DSA) / 205 (SLH-DSA)** and **IR 8547**: deprecate
   quantum-vulnerable public-key crypto by **2030**, disallow by **2035**. Symmetric/hash need no change.
 
 ## 3. Storage rules
-1. **No key material in Git** — ever. The lab operator handles all key material by hand.
+1. **No key material in Git**: ever. The lab operator handles all key material by hand.
 2. Secrets live in **owner-controlled files on their own hosts**, `chmod 600`, outside any repo.
 3. The authoritative census is `Fenrir_Key_Inventory.md`; the expiry view is `Fenrir_Expiring_Secrets.md`.
 

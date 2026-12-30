@@ -1,8 +1,8 @@
-# Fenrir Lab — Agent-Disconnect Detection (Wazuh)
-_Created 2026-12-10 — built during Sysadmin Drill 3 (Monitoring, Logging & Alerting)._
+# Fenrir Lab: Agent-Disconnect Detection (Wazuh)
+_Created 2026-12-10: built during Sysadmin Drill 3 (Monitoring, Logging & Alerting)._
 
 Detects when a Wazuh agent stops reporting and raises a **level-10** alert. An agent
-going dark is a monitoring blind spot — and killing the sensor is a classic attacker
+going dark is a monitoring blind spot, and killing the sensor is a classic attacker
 move before acting unseen (MITRE **T1562.001**, Defense Evasion / Disable or Modify Tools).
 
 ## Why this exists (the finding)
@@ -17,7 +17,7 @@ The intended approach was a custom rule chaining Wazuh's built-in **rule 504**
   produces nothing.
 
 Conclusion: don't depend on the built-in path in this build. This detection is
-vendor-independent — it keys off `agent_control` output, which works.
+vendor-independent: it keys off `agent_control` output, which works.
 
 ## Architecture
 ```
@@ -34,7 +34,7 @@ it returns) instead of every tick. All components run on **siem**. No secrets an
 
 ## Components (all on siem)
 
-### 1. Detector script — `/usr/local/bin/fenrir-agent-watch.sh` (mode 750, root)
+### 1. Detector script: `/usr/local/bin/fenrir-agent-watch.sh` (mode 750, root)
 ```bash
 #!/bin/bash
 # fenrir-agent-watch.sh
@@ -106,7 +106,7 @@ AccuracySec=1s
 WantedBy=timers.target
 ```
 
-### 3. Wazuh ingestion — appended `<ossec_config>` in `/var/ossec/etc/ossec.conf`
+### 3. Wazuh ingestion: appended `<ossec_config>` in `/var/ossec/etc/ossec.conf`
 ```xml
 <ossec_config>
   <localfile>
@@ -116,7 +116,7 @@ WantedBy=timers.target
 </ossec_config>
 ```
 
-### 4. Decoder — appended to `/var/ossec/etc/decoders/local_decoder.xml`
+### 4. Decoder: appended to `/var/ossec/etc/decoders/local_decoder.xml`
 ```xml
 <decoder name="fenrir-agent-watch">
   <program_name>fenrir_agent_watch</program_name>
@@ -129,7 +129,7 @@ WantedBy=timers.target
 </decoder>
 ```
 
-### 5. Rules — appended to `/var/ossec/etc/rules/local_rules.xml`
+### 5. Rules: appended to `/var/ossec/etc/rules/local_rules.xml`
 ```xml
 <group name="fenrir,agent_monitoring,">
   <rule id="100501" level="10">
@@ -156,11 +156,11 @@ WantedBy=timers.target
 2. Create the two unit files (section 2), then:
    `sudo systemctl daemon-reload && sudo systemctl enable --now fenrir-agent-watch.timer`
 3. Append the `localfile`, decoder, and rules (sections 3–5).
-4. `sudo systemctl restart wazuh-manager` (also validates the XML — a bad decoder/rule
+4. `sudo systemctl restart wazuh-manager` (also validates the XML, a bad decoder/rule
    stops the manager from coming up), then `sudo systemctl is-active wazuh-manager`.
 
 ## Verify
-- **Synthetic (fast):** feed one line through the engine —
+- **Synthetic (fast):** feed one line through the engine:
   ```bash
   echo 'Dec 10 13:05:14 siem fenrir_agent_watch: event=agent_disconnected id=006 name=fedora' \
     | sudo /var/ossec/bin/wazuh-logtest
@@ -179,16 +179,16 @@ WantedBy=timers.target
   network blips, trading latency for fewer false alarms.
 - `agents_disconnection_alert_time` is **irrelevant** to this detection (it only governs the
   broken monitord path); left at its default `0`.
-- Timer cadence (`OnUnitActiveSec=30`) is the other half of latency — tighten/loosen to taste.
-- Agent names with spaces would truncate at `name=(\S+)`; lab agent names are single tokens.
+- Timer cadence (`OnUnitActiveSec=30`) is the other half of latency, tighten/loosen to taste.
+- Agent names with spaces would truncate at `name=(\S+)`, but lab agent names are single tokens.
   Widen to `name=(.+)$` if multi-word names ever appear.
 
-## v2 — Wazuh API version (future level-up)
+## v2: Wazuh API version (future level-up)
 Reimplement the detector against the **Wazuh API** instead of parsing `agent_control`:
 - Authenticate: `POST https://localhost:55000/security/user/authenticate` → JWT.
 - Query: `GET /agents?status=disconnected` → parse with `jq`, emit the same log lines
   (decoder + rules stay identical).
-- Teaches API auth / JWT / jq — the "proper enterprise" pattern.
+- Teaches API auth / JWT / jq: the "proper enterprise" pattern.
 - **Credential handling:** needs an API user/password in a cred file **the operator owns and
   locks down** (e.g. `root:root 600`), never committed to git.
 - Keep the local version as the fallback (works even if the API is down).
