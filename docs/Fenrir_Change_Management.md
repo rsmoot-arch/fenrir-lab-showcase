@@ -7,12 +7,12 @@ Every change to a running system is a chance to break it or to open a hole. This
 In general terms, change management is: propose → review → apply → verify → record, with a way to roll back. In this system the mechanism already exists, **Git is the change log and Ansible is the apply step**, so this policy mostly formalizes what the tooling already enforces.
 
 ## 2. What counts as a change
-A change is anything that alters configuration, access, code, or the network: a firewall rule, a user or group, a playbook, a host's services, a VLAN or ACL, a container, a credential. Reading state is not a change. The `*-audit.yml` playbooks and `show` commands are read-only and need no gate.
+A change is anything that alters configuration, access, code, or the network: a firewall rule, a user or group, a playbook, a host's services, a VLAN or ACL, a container, a credential. Reading state isn't a change. The `*-audit.yml` playbooks and `show` commands are read-only and need no gate.
 
 ## 3. The mechanism
 - **Source of truth:** the `fenrir-lab` Git repo on srv2. Configuration-as-code lives there, the host is built to match the repo, not the other way around.
 - **Apply:** Ansible pushes the repo's state to the hosts, scoped to srv2 and logged, over the zone addresses through OPNsense. Kali is never in the inventory.
-- **Change log:** the Git commit history. Every change is a commit that can be read, diffed, and reverted. There is no separate change ticket, and the commit message is the record ("what and why").
+- **Change log:** the Git commit history. Every change is a commit that can be read, diffed, and reverted. There's no separate change ticket, and the commit message is the record ("what and why").
 
 ## 4. The change process, step by step
 1. **Branch.** Make the change on a branch, never straight to main.

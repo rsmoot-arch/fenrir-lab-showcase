@@ -2,17 +2,17 @@
 _Date: 2026-12-20. The umbrella document: it describes the system, its boundary, its categorization, and indexes every supporting program/policy. Internal governance doc._
 
 ## 1. Purpose & scope
-This SSP is the single top-level reference for how the Fenrir lab is secured. It describes the system and its boundary, assigns a security categorization, names responsibilities, and indexes the supporting programs (classification, cryptography, access, logging, vulnerability, hardening, IR, risk, DR, threat model). It is the "program of record" a reviewer reads first.
+This SSP is the single top-level reference for how the Fenrir lab is secured. It describes the system and its boundary, assigns a security categorization, names responsibilities, and indexes the supporting programs (classification, cryptography, access, logging, vulnerability, hardening, IR, risk, DR, threat model). It's the "program of record" a reviewer reads first.
 
 ## 2. System description & authorization boundary
-Fenrir is a self-contained hydraulic-fracturing **OT cyber-range** built to practice and demonstrate OT/ICS and network security. The boundary is the lab environment and everything inside it:
+Fenrir is a self-contained hydraulic-fracturing **OT cyber-range** built to practice and show OT/ICS and network security. The boundary is the lab environment and everything inside it:
 - **Zones:** ENT (enterprise), DMZ, CMD (supervisory, VLAN 55), FLEET (field/OT, VLAN 11), plus an out-of-band (OOB) management plane.
 - **Control path:** supervisory HMI/master → Modbus/TCP → field PLCs (pumps, blender) → simulated process (J1939/CAN internals on the pumps).
 - **Security & ops stack:** OPNsense firewall; Wazuh SIEM (`siem`); LibreNMS/Netdisco monitoring (the OOB monitor); the AI stack on `srv2` (Mimir RAG, fenrir-mcp, Huginn triage): advise-only, read-only to OT; Ansible config management; Git source of truth.
 External dependencies (Anthropic API, Google Drive via a service account, GitHub, package registries, NTP) are documented separately and sit outside the boundary.
 
 ## 3. Security categorization (illustrative, FIPS-199 style)
-Fenrir is a simulation, but it is categorized as if it were the real system it models, because that is the lesson. It spans two worlds with **opposite** priorities, so it is categorized in two parts, and the split is itself a core OT lesson: applying an enterprise CIA ranking to an OT system is a classic and dangerous mistake.
+Fenrir is a simulation, but it's categorized as if it were the real system it models, because that's the lesson. It spans two worlds with **opposite** priorities, so it's categorized in two parts, and the split is itself a core OT lesson: applying an enterprise CIA ranking to an OT system is a classic and dangerous mistake.
 
 ### 3.1 OT zones (CMD / FLEET): availability-first
 Per **NIST SP 800-82r3** and **ISA/IEC 62443**, OT inverts the enterprise CIA triad. The order of concern is **Availability → Integrity → Confidentiality**, because the overriding goals are safety and keeping the physical process under control.
@@ -24,10 +24,10 @@ Per **NIST SP 800-82r3** and **ISA/IEC 62443**, OT inverts the enterprise CIA tr
 The enterprise side follows the classic IT ordering **Confidentiality → Integrity → Availability**.
 - **Confidentiality, Moderate/High:** topology, control-logic documentation, credentials, and clean-room/employer material must not leak, and ENT is where that information and the people handling it live.
 - **Integrity: Moderate:** tampering with enterprise hosts or tooling (Ansible, the repo, the SIEM pipeline) undermines trust in everything built on top of them.
-- **Availability: Moderate:** an ENT or DMZ outage is disruptive but is not, by itself, a safety event.
+- **Availability: Moderate:** an ENT or DMZ outage is disruptive but isn't, by itself, a safety event.
 
 ### 3.3 Why the split matters
-The two rankings are not academic. The most likely path to the OT process is **through ENT**, phishing or credential theft on the enterprise side, then lateral movement to the DMZ and down to OT. So the enterprise side's confidentiality and integrity are the first line of defense protecting OT **availability**, and the DMZ is the enforced chokepoint between them. (See `Fenrir_Threat_Model.md`.)
+The two rankings aren't academic. The most likely path to the OT process is **through ENT**, phishing or credential theft on the enterprise side, then lateral movement to the DMZ and down to OT. So the enterprise side's confidentiality and integrity are the first line of defense protecting OT **availability**, and the DMZ is the enforced chokepoint between them. (See `Fenrir_Threat_Model.md`.)
 
 ## 4. Roles & responsibilities
 - **Owner/operator:** a single operator: performs all changes, holds all credentials.

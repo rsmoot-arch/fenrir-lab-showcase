@@ -2,7 +2,7 @@
 _Date: 2026-12-19. Every detection in the lab, what it catches, and the MITRE ATT&CK technique it maps to. Internal governance doc. Pairs with `Fenrir_Logging_Monitoring_Policy.md` and `Fenrir_IR_Plan.md`._
 
 ## 1. Purpose
-A list of rules isn't a detection program until it is clear what each one catches and what it leaves uncovered. In general terms, a detection catalog maps each rule to an attacker technique (here, MITRE ATT&CK, the Enterprise matrix for IT, the ICS matrix for OT) so coverage and gaps are visible. In this system the sensors are Suricata at the firewall, Wazuh across every host, and the passive Modbus monitor on Pumps.
+A list of rules isn't a detection program until it's clear what each one catches and what it leaves uncovered. In general terms, a detection catalog maps each rule to an attacker technique (here, MITRE ATT&CK, the Enterprise matrix for IT, the ICS matrix for OT) so coverage and gaps are visible. In this system the sensors are Suricata at the firewall, Wazuh across every host, and the passive Modbus monitor on Pumps.
 
 ## 2. The sensors
 - **Suricata (OPNsense):** network IDS on every zone crossing; ET Open rule sets; alert-only.

@@ -8,7 +8,7 @@
 
 ## 1. Why this exists: in one paragraph
 
-Today every supervisory command in Fenrir rides **plaintext, unauthenticated Modbus**: anyone who can reach a device's `:502` can write a dangerous setpoint, and the blender code says so outright: *"an attacker's MANUAL write sticks… that is the whole unauthenticated-Modbus lesson."* OPC-UA is the modern OT protocol that fixes exactly this: it carries the same process data **with identity (certificates), authorization (who may write what), and native encryption**. This project moves the command surface onto authenticated OPC-UA and **closes the OT-facing Modbus**, so the only way to command a PLC is through a signed, encrypted, identified session. It demonstrates a real network-engineering skill (a new service, information model, and segmentation) and a real security outcome (the dangerous surface is closed and monitored) at the same time.
+Today every supervisory command in Fenrir rides **plaintext, unauthenticated Modbus**: anyone who can reach a device's `:502` can write a dangerous setpoint, and the blender code says so outright: *"an attacker's MANUAL write sticks… that's the whole unauthenticated-Modbus lesson."* OPC-UA is the modern OT protocol that fixes exactly this: it carries the same process data **with identity (certificates), authorization (who may write what), and native encryption**. This project moves the command surface onto authenticated OPC-UA and **closes the OT-facing Modbus**, so the only way to command a PLC is through a signed, encrypted, identified session. It shows a real network-engineering skill (a new service, information model, and segmentation) and a real security outcome (the dangerous surface is closed and monitored) at the same time.
 
 See `Fenrir_Protocol_CAN.md` for the layer below this one.
 
@@ -30,17 +30,17 @@ See `Fenrir_Protocol_CAN.md` for the layer below this one.
    ECU / sensors        suction & discharge VFDs  (the blender's own internal VFDs)
 ```
 
-**Rule of the design:** OPC-UA is the only thing that faces the OT network. Everything below a PLC, the pump's CAN bus, the blender's internal VFD Modbus bus, stays exactly as it is, because it is the device layer and it is not reachable from the fleet network.
+**Rule of the design:** OPC-UA is the only thing that faces the OT network. Everything below a PLC, the pump's CAN bus, the blender's internal VFD Modbus bus, stays exactly as it is, because it's the device layer and it isn't reachable from the fleet network.
 
 ---
 
 ## 3. Per-device design
 
 ### 3.1 Pump PLC (`pumps/plc.py`): 🔴
-Today: CAN down to the ECU, **Modbus/TCP :502 up** to the fleet controller. The Modbus is *only* northbound (the device layer is CAN), so it is replaced wholesale.
+Today: CAN down to the ECU, **Modbus/TCP :502 up** to the fleet controller. The Modbus is *only* northbound (the device layer is CAN), so it's replaced wholesale.
 
 - **After:** CAN down (unchanged) · **OPC-UA server up**. The `:502` Modbus server is removed.
-- **Backstop unchanged (🟢):** the independent hardwired over-pressure trip lives in `ecu.py` (fixed 9500 psi, latched, local-reset only, not any network register). It bounds a dangerous rate **even on a valid OPC-UA session**. That is the defense-in-depth layer, and it already exists.
+- **Backstop unchanged (🟢):** the independent hardwired over-pressure trip lives in `ecu.py` (fixed 9500 psi, latched, local-reset only, not any network register). It bounds a dangerous rate **even on a valid OPC-UA session**. That's the defense-in-depth layer, and it already exists.
 
 **OPC-UA information model** (from `pump_map.py`):
 
@@ -102,7 +102,7 @@ The blender's own VFDs sit behind the brain on the **internal bus** and are alre
 
 **Cert count:** 5 pump PLCs + brain + 4 skids = **10 server certs**, plus client certs for the fleet controller, SCADA, and the brain's client side. All from the internal CA: volume, not new capability.
 
-**Defense-in-depth that survives a stolen session:** even a fully authenticated client cannot push a pump past the **hardwired 9500-psi trip** (`ecu.py`) or the blender's interlocks. Auth stops the outsider; the independent trip stops everyone.
+**Defense-in-depth that survives a stolen session:** even a fully authenticated client can't push a pump past the **hardwired 9500-psi trip** (`ecu.py`) or the blender's interlocks. Auth stops the outsider; the independent trip stops everyone.
 
 ---
 

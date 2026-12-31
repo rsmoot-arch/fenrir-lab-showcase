@@ -2,11 +2,11 @@
 _Date: 2026-12-19. The playbook for handling a security incident in the lab: how one is detected, who does what, and the step-by-step response per scenario. Internal governance doc. Built from the drills already run._
 
 ## 1. Purpose & scope
-This plan says what to do when something in Fenrir looks like an attack. It covers every zone (ENT, DMZ, CMD, FLEET, OOB) and every control surface. It is written for a one-operator lab, so there is no on-call rotation, since the operator is the responder. The point is a repeatable process, not improvisation.
+This plan says what to do when something in Fenrir looks like an attack. It covers every zone (ENT, DMZ, CMD, FLEET, OOB) and every control surface. It's written for a one-operator lab, so there's no on-call rotation, since the operator is the responder. The point is a repeatable process, not improvisation.
 
 In general terms, incident response is a loop: prepare, detect, triage, contain, eradicate, recover, review. In this system, detection comes from the SIEM and the two IDS layers, containment comes from the Ansible playbooks and OPNsense, and the record of what happened lives in Git and the drill write-ups.
 
-## 2. What counts as an incident, and how bad it is
+## 2. What counts as an incident, and how bad it's
 | Severity | Meaning | Examples |
 |---|---|---|
 | **SEV-1 · critical** | OT integrity or safety at risk | A Modbus write to a pump's safety-limit register; a setpoint override from the wrong host |
@@ -22,7 +22,7 @@ The rule of thumb: anything touching CMD or FLEET starts one tier higher than it
 
 ## 4. The response loop, step by step
 1. **Detect.** An alert fires in Wazuh (the SIEM), the Suricata IDS emails a warning, or the OT Modbus monitor flags a write. Huginn can triage it into a cited note.
-2. **Triage.** Confirm it is real, set the severity from the table above, and identify the source address, the target, and the zone.
+2. **Triage.** Confirm it's real, set the severity from the table above, and identify the source address, the target, and the zone.
 3. **Contain.** Stop the spread with the smallest action that works (see the playbooks below). On OT, containment is manual and favors safety, never an automated block or lock on a control device.
 4. **Eradicate.** Remove the cause: close the port, rotate the exposed key, fix the vulnerable code, remove the foothold.
 5. **Recover.** Restore normal state from a known-good source (Ansible re-run, a snapshot, or the DR restore), and confirm the detection that caught it still fires.
@@ -80,4 +80,4 @@ Single operator, so "communication" is the record. Every incident gets a short w
 | Scan / malware pattern | Suricata ET Open | block at OPNsense |
 
 ## 8. Maintenance
-Reviewed after every drill and before the public release. A new detection or playbook is added here the same day it is built, so this plan and the live rule set never drift apart. Indexed by the System Security Plan (`Fenrir_System_Security_Plan.md`).
+Reviewed after every drill and before the public release. A new detection or playbook is added here the same day it's built, so this plan and the live rule set never drift apart. Indexed by the System Security Plan (`Fenrir_System_Security_Plan.md`).

@@ -10,7 +10,7 @@ _A structured inventory of every cryptographic asset in the lab, algorithm, cryp
 
 ## 1. What a CBOM is (general)
 
-A Cryptography Bill of Materials is a structured, machine-readable inventory of the cryptographic assets in a system, algorithms, keys, certificates, and protocols, and the dependencies between them. It is the SBOM idea applied to cryptography. It matters now for one blunt reason: **cryptography that has not been found cannot be migrated**, so a CBOM is the mandated first step of every post-quantum migration program (NSA CNSA 2.0, NIST IR 8547, the EU Cyber Resilience Act all start with "produce an inventory").
+A Cryptography Bill of Materials is a structured, machine-readable inventory of the cryptographic assets in a system, algorithms, keys, certificates, and protocols, and the dependencies between them. It's the SBOM idea applied to cryptography. It matters now for one blunt reason: **cryptography that hasn't been found can't be migrated**, so a CBOM is the mandated first step of every post-quantum migration program (NSA CNSA 2.0, NIST IR 8547, the EU Cyber Resilience Act all start with "produce an inventory").
 
 The de facto standard format is **OWASP CycloneDX** (cryptographic-asset support added in v1.6, April 2024; refined in 1.7). It models each item as a `cryptographic-asset` component, `algorithm`, `certificate`, `protocol`, or `related-crypto-material` (keys/secrets), with directed dependencies (`dependsOn` / `provides`) linking software and services to the crypto they use.
 
@@ -22,7 +22,7 @@ Fenrir's cryptography spans six surfaces:
 3. **WireGuard**: the `pumplink` fleet tunnel (OPNsense ↔ pumps/blender).
 4. **SNMPv3**: authenticated/encrypted monitoring polls.
 5. **Symmetric / at-rest**: host password hashes, Wazuh agent keys, backup storage.
-6. **No crypto (by reality)**: Modbus/TCP and CAN/J1939 on the OT side run in plaintext. That is not an oversight to "fix" with a key, because real field protocols lack transport crypto, which is exactly why Fenrir carries their integrity with **segmentation (zones/conduits) + detection (`ids.py` → Wazuh)** instead.
+6. **No crypto (by reality)**: Modbus/TCP and CAN/J1939 on the OT side run in plaintext. That isn't an oversight to "fix" with a key, because real field protocols lack transport crypto, which is exactly why Fenrir carries their integrity with **segmentation (zones/conduits) + detection (`ids.py` → Wazuh)** instead.
 
 **Format:** CycloneDX 1.6 JSON is the machine-readable target, this markdown is the human/portfolio view. **Optional auto-discovery:** run CBOMkit-theia against the pumps/blender container images and CBOMkit-hyperion against the `fenrir-lab` repo to generate a real CycloneDX CBOM to sit beside this doc.
 
@@ -64,7 +64,7 @@ Graded 🟢 quantum-safe · 🟡 mixed (safe bulk, vulnerable handshake) · 🔴
 Three buckets fall out of the inventory:
 - 🟢 **Already quantum-safe: the symmetric/hash layer.** AES (GCM/CFB), ChaCha20-Poly1305, SHA-2, HMAC, BLAKE2s, yescrypt, the Wazuh pre-shared keys, SNMPv3 priv/auth. A quantum computer (Grover) only halves symmetric strength, so AES-256 / SHA-256+ stay sound. **Action: prefer 256-bit symmetric and SHA-256+ everywhere.**
 - 🔴 **Quantum-vulnerable: every public-key handshake and signature.** RSA/ECDSA TLS certs, Ed25519 SSH/deploy keys, X25519 key exchange in TLS/SSH/WireGuard, the RSA JWT on the Google SA key. These are the **harvest-now-decrypt-later (HNDL)** exposures: traffic captured today can be decrypted once a cryptographically-relevant quantum computer exists.
-- ⚪ **No crypto to migrate: Modbus and CAN.** The gap here is confidentiality/integrity *entirely*, but it is addressed by zones & conduits (segmentation) and `ids.py` detection, not by algorithm choice.
+- ⚪ **No crypto to migrate: Modbus and CAN.** The gap here's confidentiality/integrity *entirely*, but it's addressed by zones & conduits (segmentation) and `ids.py` detection, not by algorithm choice.
 
 **One-line posture:** Fenrir's bulk/at-rest crypto is already quantum-safe, the entire exposure is in public-key handshakes and signatures, and the OT protocols are a segmentation/detection problem, not a crypto-migration one.
 
@@ -82,11 +82,11 @@ Coming: **FIPS 206 (FN-DSA, from FALCON)** is in development, and **HQC** was se
 **The 2026 policy acceleration (newer than IR 8547's technical clock):**
 - **Executive Order 14409, “Securing the Nation Against Advanced Cryptographic Attacks” (June 22, 2026)**, with **OMB M-26-15** (which replaced M-23-02), set *binding* federal migration deadlines and pulled the high-value/high-impact target **forward from 2035 to 2031**, on a five-phase execution plan.
 - **NSA advisory, Dec 2, 2026**: told National Security System owners, operators and vendors to **“immediately accelerate”** PQC migration. It set no new date; it reaffirmed **CNSA 2.0's procurement gate: from Jan 1, 2027, new NSS acquisitions must support quantum-resistant cryptography.** NSA again stated it does **not** recommend QKD for NSS.
-- **Why it matters here (Fenrir is not a federal system):** federal mandates set the market, so vendors and partners increasingly must support PQC, and the Jan-2027 procurement gate signals that “PQC-capable” is becoming a buying requirement. For the portfolio, tracking the Dec-2026 advisory while already holding a CBOM + a hybrid-KEX plan (§7) is the point. The HNDL exposures in §5 are exactly what the acceleration targets.
+- **Why it matters here (Fenrir isn't a federal system):** federal mandates set the market, so vendors and partners increasingly must support PQC, and the Jan-2027 procurement gate signals that “PQC-capable” is becoming a buying requirement. For the portfolio, tracking the Dec-2026 advisory while already holding a CBOM + a hybrid-KEX plan (§7) is the point. The HNDL exposures in §5 are exactly what the acceleration targets.
 
 ## 7. PQC migration plan (this system, staged)
 
-1. **Inventory**: maintain this CBOM; it is the foundation everything else rests on.
+1. **Inventory**: maintain this CBOM; it's the foundation everything else rests on.
 2. **Prioritize** by HNDL exposure × data classification: long-lived Sensitive data crossing public-key handshakes ranks first (SSH/WG/TLS), ephemeral or already-symmetric last.
 3. **Enable hybrid where libraries already support it: the hands-on lab wins:**
    - **SSH:** turn on OpenSSH hybrid KEX (`mlkem768x25519` / `sntrup761x25519`) across the fleet, a one-line `KexAlgorithms` change (RFC 10042 PQ/T hybrid).
@@ -97,7 +97,7 @@ Coming: **FIPS 206 (FN-DSA, from FALCON)** is in development, and **HQC** was se
 6. **Flag out-of-scope**: OT device/vendor firmware crypto and the Google SA RSA JWT are vendor-controlled, and Modbus/CAN have no crypto to migrate (segmentation/detection carry them).
 7. **Re-inventory on change**: the CBOM is living; regenerate (CBOMkit) after architecture changes.
 
-**Role note (honest framing):** as a network engineer / sysadmin the realistic ownership here is *execute the hybrid configs, maintain the inventory, and advise*, enterprise crypto governance (PKI strategy, approved-algorithm policy) is a security-architect / CISO function, except in a small organization where one person wears both hats. This doc demonstrates fluency across both.
+**Role note (honest framing):** as a network engineer / sysadmin the realistic ownership here is *execute the hybrid configs, maintain the inventory, and advise*, enterprise crypto governance (PKI strategy, approved-algorithm policy) is a security-architect / CISO function, except in a small organization where one person wears both hats. This doc shows fluency across both.
 
 ## 8. Tooling & format
 

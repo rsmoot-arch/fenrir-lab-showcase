@@ -14,7 +14,7 @@ would spoil the drill, and would also create a dependency on an assistant being 
 
 **So the model is a self-contained runner the operator runs:**
 - The operator launches it → **it** picks a random scenario and applies the fault → the answer is sealed
-  until it is requested.
+  until it's requested.
 - No assistant is **ever in the runtime loop**, which makes the permission problem disappear entirely.
 - The assistant's role: **build the catalog + runner once**, then **coach** at runtime (the operator pastes
   symptoms, the assistant guides Socratically) and **review** the method afterward.
@@ -251,5 +251,5 @@ path back in. If `start` can't capture the baseline, it changes nothing.
 `id, category, level, host, task, symptom, capture, break, restore, verify,
 hints, answer` (plus optional `find` to locate the NetworkManager connection by
 its zone IP). The OPNsense / CML / riskier Linux scenarios catalogued above are
-the next block to wire up: they need the firewall API or IOS-over-SSH, so they are
+the next block to wire up: they need the firewall API or IOS-over-SSH, so they're
 built and tested together against the live gear.

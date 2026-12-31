@@ -19,7 +19,7 @@ _House style: general idea → how it applies in Fenrir → numbered steps. Ever
 
 A repeatable loop beats memorized fixes. Use this every drill:
 
-1. **Define it precisely.** What exactly fails, from where to where? "ws can't reach the Well Portal" is not "the internet is down." Scope it: one host or many? One service or all? One direction?
+1. **Define it precisely.** What exactly fails, from where to where? "ws can't reach the Well Portal" isn't "the internet is down." Scope it: one host or many? One service or all? One direction?
 2. **Reproduce it.** Get a reliable command that fails the same way every time (`ping`, `curl`, `ssh`). That's the test.
 3. **Divide the path.** Walk the OSI layers bottom-up, or split the path in half (divide-and-conquer): link → IP/mask → gateway (local) → routing (remote) → DNS/name → application/policy. Find the **first** place it breaks.
 4. **One change at a time.** Change one thing, re-run the test, observe. Never shotgun.

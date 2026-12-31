@@ -25,7 +25,7 @@ A "maintenance" script `/opt/maint/cleanup.sh` left **world-writable (`0777`)** 
   6a7
   > # tamper test 1797089172
   ```
-  That's `report_changes` earning its keep, not just "the file changed" but "here's the attacker's line."
+  That's `report_changes` earning its keep: it reports "here's the attacker's line," not just "the file changed."
 
 ## The gap plain FIM leaves (enhancement, noted not built)
 `realtime` FIM reports **that** the file changed, not **who** changed it, and restoring the script as root re-fired 100520, indistinguishable at the rule level from an attacker's edit. The level-up is **`whodata="yes"`** (auditd-backed), which stamps the acting UID (keith) on the change. Parallels the Drill-5 note that in-program shell escapes need auditd `execve` monitoring. Worth a future "who-data" pass across the high-value root-run paths.

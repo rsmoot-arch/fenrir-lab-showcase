@@ -2,7 +2,7 @@
 _Date: 2026-12-18. Internal governance doc._
 
 ## 1. General
-Logging & monitoring defines what events are recorded, how long they are kept, how they are reviewed, and
+Logging & monitoring defines what events are recorded, how long they're kept, how they're reviewed, and
 how anomalies raise alerts. The goal is that nothing security-relevant happens without a record, and that
 the record is actually watched, including watching the monitor itself.
 

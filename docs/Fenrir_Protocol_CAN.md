@@ -6,17 +6,17 @@ _Corpus/background doc for Mimir and Huginn. House style: how the protocol works
 
 ## 1. What CAN is (real world)
 
-**CAN (Controller Area Network)** is a robust multi-master serial bus from **Bosch, mid-1980s** (CAN 2.0 published 1991, standardized as **ISO 11898**). It was built for vehicles and engines, exactly the world a frac pump's diesel power end lives in, and prizes reliability and determinism over throughput.
+**CAN (Controller Area Network)** is a solid multi-master serial bus from **Bosch, mid-1980s** (CAN 2.0 published 1991, standardized as **ISO 11898**). It was built for vehicles and engines, exactly the world a frac pump's diesel power end lives in, and prizes reliability and determinism over throughput.
 
 **Physical layer.** A single **differential twisted pair, CAN-H / CAN-L**, terminated 120 Ω at each end. Bits are **dominant (logic 0)** or **recessive (logic 1)**: if any node drives dominant, the bus is dominant. Common rates are **250 kbps** (the J1939 default) and **500 kbps**; higher rate trades off maximum bus length.
 
-**Message-based, not address-based.** CAN frames carry an **identifier**, not a source/destination address. Every node hears every frame and decides by ID filter whether it cares. The bus is **broadcast by nature**, so there is no point-to-point.
+**Message-based, not address-based.** CAN frames carry an **identifier**, not a source/destination address. Every node hears every frame and decides by ID filter whether it cares. The bus is **broadcast by nature**, so there's no point-to-point.
 
 **Arbitration: the clever part.** Several nodes may begin transmitting at once. Arbitration is **bitwise and non-destructive**: each node monitors the bus as it sends, and a node that transmits a recessive bit but reads back dominant has lost arbitration and backs off, **without any data being corrupted or any retransmission needed**. The frame with the **numerically lowest identifier wins** and continues uninterrupted. So on CAN, **lower ID = higher priority.**
 
 **Frame format.** Start-of-frame, an **11-bit (CAN 2.0A)** or **29-bit (2.0B "extended")** identifier, control/DLC, **0–8 data bytes**, CRC, ACK slot, end-of-frame. Error handling is built in: error frames, transmit/receive error counters, and a node that keeps faulting demotes itself error-active → error-passive → **bus-off**.
 
-**The security reality: there is none built in.** Like Modbus, CAN has **no authentication, no authorization, and no encryption**. Any node on the bus can transmit any identifier, and every listening node will act on it; a node is trivially impersonated by sending its IDs; and flooding the bus with a dominant low-ID frame **jams it (DoS)** by always winning arbitration. This is the foundation of vehicle/ECU hacking. As with Modbus, security is done **around** CAN (physical access control, segmentation gateways, bus monitoring), never **in** it.
+**The security reality: there's none built in.** Like Modbus, CAN has **no authentication, no authorization, and no encryption**. Any node on the bus can transmit any identifier, and every listening node will act on it; a node is trivially impersonated by sending its IDs; and flooding the bus with a dominant low-ID frame **jams it (DoS)** by always winning arbitration. This is the foundation of vehicle/ECU hacking. As with Modbus, security is done **around** CAN (physical access control, segmentation gateways, bus monitoring), never **in** it.
 
 ### J1939: the heavy-equipment layer on top
 
@@ -44,7 +44,7 @@ The pump is modeled in **two layers**, and `plc.py` is the bridge between them:
 
 **Planned: the TCM node (ToDo).** A **transmission control module as a second J1939 node** joins the ECM, broadcasting **gear / output-shaft-speed / trans-oil-temp** PGNs (`ETC1`/`ETC2` + trans-oil-temp) so the modeled bus mirrors a real **ECM + TCM → PLC** J1939 segment. Today gear is commanded via Modbus `HR_GEAR_CMD`; the TCM node adds the J1939 **reporting** side. Tracked as its own reviewable change.
 
-**Scope note.** CAN/J1939 here is a **logical model inside the pump container**, software PGNs and frames exchanged between the ECU model and `plc.py`, not a physical CAN bus on copper. That's consistent with the containerized FLEET, and it's the honest framing to use in the showcase.
+**Scope note.** CAN/J1939 here's a **logical model inside the pump container**, software PGNs and frames exchanged between the ECU model and `plc.py`, not a physical CAN bus on copper. That's consistent with the containerized FLEET, and it's the honest framing to use in the showcase.
 
 ## 3. Why it matters for detection
 

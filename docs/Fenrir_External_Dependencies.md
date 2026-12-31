@@ -26,7 +26,7 @@ _Every external service the lab reaches out to: what it's for, where its credent
 
 The security headline: **the OT zones have no external dependencies.** Every service in §1 is reached only from **ENT** and **DMZ**. **CMD (VLAN55) and FLEET (VLAN11), the actual frac control plane, make no outbound internet calls at all.** The pump and blender containers pull nothing from the internet at runtime; their only outward reachability is the tightly-filtered **DMZ chokepoint**, and OT→outside is the only direction that path exists for.
 
-That means the lab's entire internet-facing attack surface lives in **ENT/DMZ**, which is exactly where `Fenrir_Threat_Model.md` places the primary vector (ENT is the way in, OT is reached *through* it, not directly). All egress leaves through **OPNsense** → the host uplink; there is no second path out.
+That means the lab's entire internet-facing attack surface lives in **ENT/DMZ**, which is exactly where `Fenrir_Threat_Model.md` places the primary vector (ENT is the way in, OT is reached *through* it, not directly). All egress leaves through **OPNsense** → the host uplink; there's no second path out.
 
 ---
 
@@ -38,11 +38,11 @@ That means the lab's entire internet-facing attack surface lives in **ENT/DMZ**,
 
 These are browser logins to **personal accounts**, 🔴 their passwords/MFA are personal and never appear in lab docs or the showcase.
 
-> **`rsmoot-arch` (🟡):** the `fenrir-lab-showcase` repo is **public**, so the hosting account is visible via the repo URL. This is the one external identifier that cannot be masked, a public repo exposes its owner by definition, and the showcase is published under the `rsmoot-arch` account intentionally.
+> **`rsmoot-arch` (🟡):** the `fenrir-lab-showcase` repo is **public**, so the hosting account is visible via the repo URL. This is the one external identifier that can't be masked, a public repo exposes its owner by definition, and the showcase is published under the `rsmoot-arch` account intentionally.
 
 ---
 
-## 4. What the lab does NOT depend on (by design, worth stating)
+## 4. What the lab doesn't depend on (by design, worth stating)
 
 - **No external Certificate Authority / ACME (e.g. Let's Encrypt).** srv's mail TLS is self-signed, and the coming **internal PKI/CA** keeps all certificate issuance in-house.
 - **No cloud-hosted inference.** All models run locally via **Ollama**, but the Anthropic API is the only off-box LLM call, and the agents that use it are **advise-only / read-only to OT**.

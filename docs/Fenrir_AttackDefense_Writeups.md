@@ -24,7 +24,7 @@ A deliberately vulnerable internal web app ("Well Records Portal") standing in f
 
 ### The attack (red)
 1. **Manual probe / auth bypass.** `admin' OR '1'='1' -- ` in the login form returned a 302 (login success) instead of a 200 (login page): the bypass works by hand.
-2. **sqlmap at defaults missed it.** `sqlmap -u .../login --data="username=admin&password=x" -p username --batch` at `--level 1 --risk 1` concluded the parameter "does not appear to be injectable." The injection is an *auth bypass* (success = 302 redirect), not a clean content differential, so sqlmap's default heuristics gave up. **Lesson: a tool finding nothing is not proof of safety.**
+2. **sqlmap at defaults missed it.** `sqlmap -u .../login --data="username=admin&password=x" -p username --batch` at `--level 1 --risk 1` concluded the parameter "doesn't appear to be injectable." The injection is an *auth bypass* (success = 302 redirect), not a clean content differential, so sqlmap's default heuristics gave up. **Lesson: a tool finding nothing isn't proof of safety.**
 3. **sqlmap cracked it at higher aggressiveness.** Re-run with `--level 5 --risk 3` confirmed `username` injectable via **four** techniques and fingerprinted the backend as **SQLite**: boolean-based blind (`... OR 9563=9563-- ` with `--code=302`), error-based (SQLite `JSON_EXTRACT`), time-based blind (`RANDOMBLOB(500000000)`), UNION query (4 columns).
 4. **Attack chain.** `/search` is login-gated, so an attacker can't reach that injection cold, and the `/login` bypass is the key that unlocks `/search`. One weakness opens the door to the next.
 
@@ -69,7 +69,7 @@ A TCP **SYN flood** from Kali at the portal's port, using hping3: `sudo hping3 -
 OPNsense **passed** the flood: port 8000 is an allowed path (office → DMZ web app), so there was **no block event**, the firewall dutifully tracked every half-open SYN.
 - State table (**Firewall → Diagnostics → States**): **~70 → 131,279** entries in ~15 seconds of flooding, from a single VM.
 - Firewall Maximum States: **200,500**: so one short flood consumed **~65%** of the *entire firewall's* capacity.
-- The state table is **shared by every zone**. If it fills, OPNsense stops tracking *new* connections lab-wide: a flood against a throwaway web app becomes a firewall-wide outage. That is the real danger, not the portal itself.
+- The state table is **shared by every zone**. If it fills, OPNsense stops tracking *new* connections lab-wide: a flood against a throwaway web app becomes a firewall-wide outage. That's the real danger, not the portal itself.
 - **Wazuh was thin/quiet** for the window: an allowed-port flood generates no block/deny events, so a SIEM keyed on blocks is blind to it. The only signal is **state-table growth / connection-rate**, a resource metric, not a security log. **Lesson: detection must watch resource/rate, not just deny events.**
 
 ### The fix (mitigation): on the firewall rule (office → srv:8000)
@@ -127,8 +127,8 @@ Re-arming the spoof fired, within a second or two, Wazuh **rule 100210 (level 10
 
 ### One-line takeaways
 - L2 attacks are invisible to a perimeter IDS, put the sensor on the segment.
-- Position is not payoff: a full MITM still can't read TLS/SSH, HTTP is hijackable, HTTPS/HSTS holds.
-- DNS spoofing redirects names (and feeds phishing), but it does not break encryption.
+- Position isn't payoff: a full MITM still can't read TLS/SSH, HTTP is hijackable, HTTPS/HSTS holds.
+- DNS spoofing redirects names (and feeds phishing), but it doesn't break encryption.
 - Static ARP pins one end; the real fix is both ends, or DAI on a managed switch.
 - A drill surfaces real misconfigs: here, a direct-internet host wedged on an unreachable proxy.
 
@@ -141,7 +141,7 @@ Keith (office administrator): the realistic enterprise-side victim. An operator 
 
 Standing up the victim was half the work. `ws` (Fedora/ENT) had no mail client, so Thunderbird was installed and pointed at Keith's mailbox on `srv` (the DMZ mail host) over IMAPS (993). That required opening ENT→srv for mail at **both** gates, an OPNsense rule (ENT net → srv 993/587) **and** srv's own firewalld (rich rules for 10.60.0.0/24). The firewalld gap was the quiet one: OPNsense forwarded the packets, but srv dropped them at the door because ENT wasn't on the host-firewall guest list.
 
-**Cert detour worth keeping.** Postfix and Dovecot were each serving their stock sample certs (`CN=srv` and `CN=imap.example.com`), self-signed *and* name-mismatched. Thunderbird refused them (TLS alert 42, "bad certificate") and never prompted. Fix: generate one proper self-signed cert for `srv.fraclab.lan` with a SAN, point **both** services at it, and **fully restart** them (reload does not reload certs). Then import that cert into Thunderbird as a trusted authority. Lesson: a client sends "bad certificate" and silently refuses when the cert *name* doesn't match, so name-matching matters even for self-signed, and a reload won't swap a running cert.
+**Cert detour worth keeping.** Postfix and Dovecot were each serving their stock sample certs (`CN=srv` and `CN=imap.example.com`), self-signed *and* name-mismatched. Thunderbird refused them (TLS alert 42, "bad certificate") and never prompted. Fix: generate one proper self-signed cert for `srv.fraclab.lan` with a SAN, point **both** services at it, and **fully restart** them (reload doesn't reload certs). Then import that cert into Thunderbird as a trusted authority. Lesson: a client sends "bad certificate" and silently refuses when the cert *name* doesn't match, so name-matching matters even for self-signed, and a reload won't swap a running cert.
 
 ### The attack (red): GoPhish
 1. **Sending profile.** GoPhish (Kali, ENT) relays through `srv:587` (submission), authenticating as a service account `itsupport` created for the drill. Authenticated submission is the realistic internal-phish relay. GoPhish's "Ignore Certificate Errors" handles srv's self-signed cert on the sending side.
@@ -197,7 +197,7 @@ A password is a reusable key. From Kali, a ~10-line `imaplib` script logged into
 Act II of the phish. The phish captured Keith's mailbox password; the natural next move is reuse → escalate. Keith (office admin) has a real login shell on `ws`, and like most people, the user reused the mail password for the workstation login, so the attacker SSHed from Kali straight into `ws` as `keith` with the phished password. That's the foothold: a shell on an enterprise machine, obtained with **one leaked credential and zero exploits**. (The login even banners `from 10.60.0.50`: Kali.)
 
 ### The attack (red): GTFOBins sudo escape
-1. **Enumerate.** `sudo -l` → `(root) /usr/bin/tar`. A narrow-looking grant that is secretly a full root shell.
+1. **Enumerate.** `sudo -l` → `(root) /usr/bin/tar`. A narrow-looking grant that's secretly a full root shell.
 2. **Escalate.** `sudo tar -cf /dev/null /dev/null --checkpoint=1 --checkpoint-action=exec=/bin/sh`. tar's `--checkpoint-action` runs an arbitrary command at a progress checkpoint, because sudo ran tar **as root**, that shell runs as root. `id` → `uid=0(root)`.
 3. **Impact.** Root on the workstation: read `/etc/shadow`, the pivot toward credential harvesting and lateral movement.
 
@@ -269,7 +269,7 @@ Capture gotcha worth keeping: the first build used raw `AF_PACKET`/`SOCK_RAW` an
 Replaying the choke, the sensor fired within a second: **`SAFETY-LIMIT WRITE pump=10.1.50.50 unit=50 PRESS_LIMIT=5000 (commissioned=9500) src=10.55.2.20`** and **`CONTESTED REGISTER … PRESS_LIMIT values=[5000, 9500] (two writers)`**, and `src=10.55.2.20` named the compromised C2 as the origin. The rate-hammer run fired a tuned **`CONTESTED REGISTER … RATE_SP`** (reporting min/max/reversals). **Loop closed.**
 
 ### The tuning lesson (found live)
-The first detector was too crude, "more than one value = two writers", and it **false-positived on every pump**, because the HMI legitimately ramps all five setpoints continuously. That is the single most important problem in OT anomaly detection, hit in miniature: *a naive detector drowns the real alert in false positives.* The fix was to tune each detector to its register's real behavior, constant for the safety limit (any change is signal), ramping for the setpoint (only oscillation is signal), which eliminated the false positives while still catching both attacks. An alert throttle keeps a hammered attack from flooding the log.
+The first detector was too crude, "more than one value = two writers", and it **false-positived on every pump**, because the HMI legitimately ramps all five setpoints continuously. That's the single most important problem in OT anomaly detection, hit in miniature: *a naive detector drowns the real alert in false positives.* The fix was to tune each detector to its register's real behavior, constant for the safety limit (any change is signal), ramping for the setpoint (only oscillation is signal), which eliminated the false positives while still catching both attacks. An alert throttle keeps a hammered attack from flooding the log.
 
 ### Mitigation
 OT-appropriate, detection-only on the fleet side (no auto-block of a running pump):
@@ -285,7 +285,7 @@ OT-appropriate, detection-only on the fleet side (no auto-block of a running pum
 - **Attack artifacts** (`am.py` on Pump Master, `ids.py` on the Pumps host) are drill tools; `am.py` would be removed by a careful attacker and is itself blue-side forensic evidence.
 
 ### One-line takeaways
-- The safety limit being a writable register is the vulnerability, a protection that can be set over the network is not protection.
+- The safety limit being a writable register is the vulnerability, a protection that can be set over the network isn't protection.
 - Against a live master, every register is a write-race, and the flapping value it creates is itself a signature.
 - The stealthy OT attack isn't a dramatic overpressure: it's quietly choking production so it reads as an equipment fault.
 - OT detection belongs on the network (the writes), not in pump telemetry shipped to a SIEM.

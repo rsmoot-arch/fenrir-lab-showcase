@@ -8,7 +8,7 @@ _Style matches the networking/attack-defense drills: general idea → how it map
 
 ## 0. Safety frame (non-negotiable, applies to every drill)
 
-- **Advise-only by default.** The AI triages and *recommends*; it does not act on its own.
+- **Advise-only by default.** The AI triages and *recommends*; it doesn't act on its own.
 - **Human-in-the-loop for consequences.** Any response that changes state (blocking, isolating, disabling) is proposed to the operator and executed only on approval.
 - **OT is read-only, always.** On the OT side (Modbus IDS, pumps/blender) the loop may detect and advise **only**, never auto-write to a control register, never auto-block an OT path. Containment actions are **IT-side only**.
 - **Attacks stay on the range.** Loki runs from Kali against lab targets only. Snapshot/know-the-revert before each run.
@@ -50,7 +50,7 @@ Detect (IDS/Wazuh) → **Triage** (Huginn: what is this, how bad, what's the evi
 
 ## Drill D-C: Alert-flood triage
 
-**Idea:** real SOCs drown in volume; the AI's value is prioritization, not just detection.
+**Idea:** real SOCs drown in volume, so the AI earns its keep by prioritizing what matters.
 
 **Fenrir:** generate a burst of mixed alerts, some benign (noisy scans, expected admin traffic), some real (an actual exploit attempt), and use Huginn to rank what matters.
 

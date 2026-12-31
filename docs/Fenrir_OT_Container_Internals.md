@@ -10,7 +10,7 @@ _Vendor-neutral by clean-room rule. Note: some source **comments and paths still
 
 **In general:** the bottom of an OT network is the field equipment, PLCs and VFDs, speaking an industrial protocol with **no authentication**. Modbus/TCP is a plain request/response bank of registers, so anyone who can reach port `502` can read or write them. The realism and the risk both live there.
 
-**In Fenrir:** the pumps and blender hosts run the equipment as Docker containers, each a Modbus/TCP server on its own tunnel IP, port `502`, so the fleet looks like independent PLCs/VFDs on the OT wire. The built-in lesson (from the blender code): the controller decides AUTO vs MANUAL by whether it **overwrites a device's command register each tick**, so an attacker's MANUAL write *sticks* on a device the controller isn't actively driving, but an AUTO write is fought back next cycle. That is the unauthenticated-Modbus lesson made concrete.
+**In Fenrir:** the pumps and blender hosts run the equipment as Docker containers, each a Modbus/TCP server on its own tunnel IP, port `502`, so the fleet looks like independent PLCs/VFDs on the OT wire. The built-in lesson (from the blender code): the controller decides AUTO vs MANUAL by whether it **overwrites a device's command register each tick**, so an attacker's MANUAL write *sticks* on a device the controller isn't actively driving, but an AUTO write is fought back next cycle. That's the unauthenticated-Modbus lesson made concrete.
 
 ## 2. Pumps host (`10.1.1.10`, FLEET): 5 pump PLCs
 
@@ -84,7 +84,7 @@ Brain-local units: sensors **10**, agitator **3**, DA1 **14**, DA2 **15**, tub-i
 
 ## 4. Tunnels & networks (recap, authoritative)
 
-- **WireGuard** (UDP 51820): server `pumplink` = `10.99.0.1` on **OPNsense**. Peers: pumps `wg0 = 10.99.0.2`, serving `/32`s `10.1.50.50`–`.54`; blender `wg0 = 10.99.0.3`, serving `/32`s `10.1.51.20/.23/.24/.25/.26/.30`. The `10.1.50.x` / `10.1.51.x` addresses exist **only inside the tunnels**: they are not host IPs.
+- **WireGuard** (UDP 51820): server `pumplink` = `10.99.0.1` on **OPNsense**. Peers: pumps `wg0 = 10.99.0.2`, serving `/32`s `10.1.50.50`–`.54`; blender `wg0 = 10.99.0.3`, serving `/32`s `10.1.51.20/.23/.24/.25/.26/.30`. The `10.1.50.x` / `10.1.51.x` addresses exist **only inside the tunnels**: they aren't host IPs.
 - **The master (pump-master, `10.55.2.20`, CMD)** has **no local `wg0`**; it reaches the field tunnel addresses by routing to the WireGuard server on OPNsense.
 - **Docker bridges:** pumps `br-…=172.18.0.1/16`; blender `br-…=172.30.0.1/24` (inner suction/discharge) + `br-…=172.31.0.1/24`; `docker0` down on all.
 - **Detection:** the passive OT Modbus IDS (`ids.py`, `ot-modbus-ids.service` on pumps) decodes FC06/FC16 writes to `:502` and fires Wazuh rules 100601 (safety-limit write, T0836) / 100602 (contested register, T0831). OT detection is read-only, never auto-block.

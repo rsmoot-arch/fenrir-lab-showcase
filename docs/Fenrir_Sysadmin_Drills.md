@@ -39,7 +39,7 @@ shops hire for: which is exactly what drilling every category below trains.
 8. **Automation & scripting**: script the routine so it runs itself.
    Lab: Ansible roles, the nightly backup timer, the PowerShell bring-up/shutdown scripts.
 9. **Documentation & support**: runbooks, asset inventory, troubleshooting. The core
-   skill underneath all of it is systematic problem-solving under constraints.
+   skill underneath all of it's systematic problem-solving under constraints.
    Lab: the slides/blueprint, the asset inventory, the write-up logs.
 
 ## Scenario log (filled as drills are run, like the security drill log)
@@ -173,7 +173,7 @@ A real "are the services OK" check verifies all three, not just "is it up."
 
 **Unit anatomy (`systemctl cat wellportal`):** `After=network.target` (ordering only, the *weak* form; `network-online.target` + `Wants=` is the strong form for apps needing a reachable network at launch); `Restart=on-failure` (self-heal present); `WantedBy=multi-user.target` (the enable hook); **`User=root`**, the finding (below). Flask debug mode off (good: debug on = RCE).
 
-**Live self-heal demo (the payoff):** `kill -9` the MainPID (SIGKILL = non-clean exit = a "failure", a `systemctl stop` would NOT trigger `Restart=`, because it's intentional). Caught it mid-recovery (`activating (auto-restart) (Result: signal)`), then it landed: MainPID 966→9791, **NRestarts=1**, active. Nuance: `Restart=` is rate-limited (`StartLimitBurst=5` / `StartLimitIntervalSec=10s`), a crash-looping service burns its burst then stays `failed`, which is exactly why the Drill-3 agent-drop alert matters (auto-restart covers transients, whereas a truly broken service needs a human).
+**Live self-heal demo (the payoff):** `kill -9` the MainPID (SIGKILL = non-clean exit = a "failure", a `systemctl stop` wouldn't trigger `Restart=`, because it's intentional). Caught it mid-recovery (`activating (auto-restart) (Result: signal)`), then it landed: MainPID 966→9791, **NRestarts=1**, active. Nuance: `Restart=` is rate-limited (`StartLimitBurst=5` / `StartLimitIntervalSec=10s`), a crash-looping service burns its burst then stays `failed`, which is exactly why the Drill-3 agent-drop alert matters (auto-restart covers transients, whereas a truly broken service needs a human).
 
 **FINDING: `wellportal` runs as `User=root`.** A web-facing app as root means popping the app = root on srv. Least-privilege fix = a dedicated unprivileged `wellportal` account via a drop-in override. NOTE: wellportal is also the deliberate attack *target*, so root may be intentional (a web-exploit drill would then yield root). Decision: harden it, or document it as an intentional root-yielding target. The Gear-2 solo practices the hardening either way.
 
@@ -194,7 +194,7 @@ A real "are the services OK" check verifies all three, not just "is it up."
 
 **Name resolution: the finding (`getent` vs `dig` told different stories):**
 - `getent hosts srv` resolved `srv → srv.fraclab.lan → 10.70.0.10`, but `dig srv.fraclab.lan @10.60.0.1` returned **NXDOMAIN with the root zone's SOA**. Reason: `getent` walks nsswitch (`files` first) and found srv in **`/etc/hosts`**; `dig` asks DNS only, and DNS has nothing. 
-- **FINDING: there is no internal DNS zone for `fraclab.lan`.** Unbound isn't authoritative for it, so internal lookups recurse to the public internet root (hence NXDOMAIN + root SOA). Two problems: (1) name resolution leans on per-host `/etc/hosts` (drifts, doesn't scale, only `srv` was in ws's file); (2) **internal `*.fraclab.lan` queries leak outbound to public DNS** and couple internal resolution to internet reachability. Fix: Unbound host overrides / local authoritative zone (+ reverse, + DHCP-pushed `search fraclab.lan`); FreeIPA long-term. External forwarding itself is healthy (`cisco.com` resolved via OPNsense).
+- **FINDING: there's no internal DNS zone for `fraclab.lan`.** Unbound isn't authoritative for it, so internal lookups recurse to the public internet root (hence NXDOMAIN + root SOA). Two problems: (1) name resolution leans on per-host `/etc/hosts` (drifts, doesn't scale, only `srv` was in ws's file); (2) **internal `*.fraclab.lan` queries leak outbound to public DNS** and couple internal resolution to internet reachability. Fix: Unbound host overrides / local authoritative zone (+ reverse, + DHCP-pushed `search fraclab.lan`); FreeIPA long-term. External forwarding itself is healthy (`cisco.com` resolved via OPNsense).
 - CCNA: authoritative vs recursive; DNS status codes (NXDOMAIN vs NOERROR+answer vs SERVFAIL); the SOA names who owns the namespace.
 
 **Routing + segmentation across zones (the "ping lies through a firewall" lesson):**
@@ -225,7 +225,7 @@ A real "are the services OK" check verifies all three, not just "is it up."
 **The two review gates (review before applying):**
 - `--list-hosts`: harden.yml targets **`all` = 7 hosts incl. OT** (blender/pumps/pump-master/frac-master + ws/srv/siem). Know the blast radius before connecting; narrow with `--limit`, especially to keep OT out of range.
 - `--check --diff --limit srv`: dry-run, writes nothing → **`ok=11 changed=0`** = srv already matches baseline, no drift.
-- **The harden role is defensively written** (portfolio highlight): guard tasks that *"Refuse to run against the attack box,"* *"Refuse to write a rule that would lock out Ansible or the owner,"* *"Refuse to name a group that does not exist here,"* and *"Stop if sshd's effective rule is not the one in vars/harden.yml"*, validates preconditions, refuses dangerous actions, and verifies its own result instead of blindly applying. Mature, safe IaC.
+- **The harden role is defensively written** (portfolio highlight): guard tasks that *"Refuse to run against the attack box,"* *"Refuse to write a rule that would lock out Ansible or the owner,"* *"Refuse to name a group that doesn't exist here,"* and *"Stop if sshd's effective rule isn't the one in vars/harden.yml"*, validates preconditions, refuses dangerous actions, and verifies its own result instead of blindly applying. Mature, safe IaC.
 
 ### Drill 6: Gear 2 SOLO SCENARIO
 **Part A: resolve the drift (change management):** on srv2, `git diff` each uncommitted change, then **commit related changes separately** with clear messages (inventory migration note as one commit; open-vm-tools reorg as another; `git add` the untracked drill report), and `git push`. _Success:_ `git status` clean + "up to date with origin/main"; commits on origin.
@@ -262,7 +262,7 @@ A real "are the services OK" check verifies all three, not just "is it up."
 - Exposed on `0.0.0.0`/`[::]`: **`:22` sshd** (inbound SSH to a *workstation*, questionable surface), **`:5355` LLMNR** and **`:5353` avahi/mDNS** (name-resolution **poisoning vectors**, the Responder attack). Everything else (cupsd 631, resolved stub 53, chronyd 323, the sshd X11 forward 6010) is **loopback-only** = safe.
 
 **Firewall (`firewall-cmd --list-all`): the root-cause finding:**
-- ws is in the **`FedoraWorkstation`** zone, which opens **`ports: 1025-65535/udp 1025-65535/tcp`**, and *that's* the "open high ports" the to-do flagged. It's Fedora's desktop convenience default; on a managed net it means **any high-port listener (incl. malware) is instantly LAN-reachable**, which is exactly why 5353/5355 are reachable. Close the range → those become unreachable even while still bound. `services: dhcpv6-client samba-client ssh`. **Firewall is the highest-leverage fix here.** Lesson echo (Drill 5): listening ≠ reachable, the firewall decides.
+- ws is in the **`FedoraWorkstation`** zone, which opens **`ports: 1025-65535/udp 1025-65535/tcp`**, and *that's* the "open high ports" the to-do flagged. It's Fedora's desktop convenience default; on a managed net it means **any high-port listener (incl. malware) is instantly LAN-reachable**, which is exactly why 5353/5355 are reachable. Close the range → those become unreachable even while still bound. `services: dhcpv6-client samba-client ssh`. **Firewall is the highest-use fix here.** Lesson echo (Drill 5): listening ≠ reachable, the firewall decides.
 
 **Baseline / MAC:**
 - `getenforce` = **Enforcing** ✓ (SELinux confining: a solid control in place).

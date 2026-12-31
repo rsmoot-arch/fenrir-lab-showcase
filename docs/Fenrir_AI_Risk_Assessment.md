@@ -4,7 +4,7 @@ _Date: 12-29-2026. Governance doc. The risk assessment for the AI/agentic compon
 
 ## 1. Purpose & scope
 
-Fenrir uses AI not only as a subject of defense but as an active component: constrained agents assist detection, triage, and purple-team exercises, and the lab depends on a third-party model API. This assessment identifies the risks those AI components introduce and the controls that manage them, so the AI is run with the same rigor as the rest of the critical environment.
+Fenrir uses AI two ways: as something to defend, and as an active part of the defense itself. Constrained agents help with detection, triage, and purple-team exercises, and the lab leans on a third-party model API. This assessment identifies the risks those AI components introduce and the controls that manage them, so the AI is run with the same rigor as the rest of the critical environment.
 
 **AI systems in scope**
 - **Defensive / triage agents**: the detect → triage → recommend loop (Huginn-class triage; Heimdall-class defensive agent): consume IDS/SIEM signal, classify and advise. **Detect-and-advise only on OT; nothing writes to a control device.**
@@ -46,7 +46,7 @@ Fenrir uses AI not only as a subject of defense but as an active component: cons
 
 ## 5. Agentic risk: OWASP Agentic Top 10 (Dec 2025)
 
-The defensive, offensive, and triage agents are **tool-using, memory-maintaining, multi-step** systems, so the agentic taxonomy is the sharpest lens.
+The defensive, offensive, and triage agents are **tool-using, memory-maintaining, multi-step** systems, so the agentic taxonomy is the sharpest view.
 
 | OWASP ASI risk | Fenrir exposure | Control in place / planned |
 |---|---|---|
@@ -68,7 +68,7 @@ The lab's AI value chain is a **single third-party dependency: the Anthropic mod
 - **Provenance / AI-BOM**: record the model name/version, the API endpoint, the SDK/library versions, and the key's storage location as a lightweight AI-BOM. Pin versions; note that a model version change is a change-managed event.
 - **Key handling**: keys never enter Git or any generated file; stored in `~/.fenrir`; operator types them. (Already a lab standing practice: this assessment formalizes it as the primary supply-chain control.)
 - **Integrity**: prompt/response integrity relies on TLS to the API; no local model weights to poison (reduces the training-data/serialization attack surface). The residual exposure is **downstream prompt injection** (covered under ASI01) and **vendor availability** (covered by the human-in-the-loop fallback).
-- **Framework note**: NIST AI RMF covers third-party under **Govern 6 / Map 4 / Manage 3**; ISO 42001 Annex A covers AI system/data provenance; neither mandates a cryptographic provenance structure, so the AI-BOM here is descriptive, not signed.
+- **Framework note**: NIST AI RMF covers third-party under **Govern 6 / Map 4 / Manage 3**; ISO 42001 Annex A covers AI system/data provenance; neither mandates a cryptographic provenance structure, so the AI-BOM here's descriptive, not signed.
 
 ## 7. AI risk register (top items)
 

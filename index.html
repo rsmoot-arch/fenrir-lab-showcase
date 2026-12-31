@@ -171,7 +171,7 @@
       FENRIR
     </a>
     <div class="nav-links">
-      <a href="#lenses">Two Lenses</a>
+      <a href="#lenses">Two Views</a>
       <a href="#architecture">Architecture</a>
       <a href="#capabilities">Capabilities</a>
       <a href="#skills">Skills</a>
@@ -190,7 +190,7 @@
     <div class="kicker">Enterprise / OT Cyber Range</div>
     <h1>Fenrir</h1>
     <p class="lede">One lab, built and run two ways, as a network and as a target.</p>
-    <p class="say">A full-stack, segmented lab modeling an industrial frac site end to end: an enterprise office, a guarded DMZ, a supervisory command center, and a live process-control fleet. It is engineered like a production network and defended like a critical one, and the same build demonstrates network engineering and OT security side by side.</p>
+    <p class="say">A full-stack, segmented lab that models an industrial frac site end to end: an enterprise office, a guarded DMZ, a supervisory command center, and a live process-control fleet. It's engineered like a production network and defended like a critical one, so one build shows network engineering and OT security side by side.</p>
     <div class="chips">
       <div class="chip"><b>5</b><span>Trust zones</span></div>
       <div class="chip"><b>14</b><span>Hosts / nodes</span></div>
@@ -210,7 +210,7 @@
   <div class="wrap">
     <div class="eyebrow">How to read this lab</div>
     <h2 class="sec-h">Two disciplines, one build</h2>
-    <p class="sec-sub">Fenrir is presented once and read through two lenses. Most of what the lab contains counts twice: segmentation is a design choice <em>and</em> a control; automation is NetOps <em>and</em> drift detection; monitoring is operations <em>and</em> detection. The split below is for navigation, not separation.</p>
+    <p class="sec-sub">You read Fenrir once, through two views. Most of what's in the lab counts twice: segmentation is both a design choice <em>and</em> a control, automation is both NetOps <em>and</em> drift detection, and monitoring is both operations <em>and</em> detection. The split below is for navigation, not separation.</p>
     <div class="lenses">
       <div class="lens net">
         <h3><span class="tag">Net</span> Network Engineering</h3>
@@ -240,7 +240,7 @@
       </div>
     </div>
     <div class="bridge">
-      <b>Where they meet.</b> The firewall and router enforce a segmentation design that Batfish then <em>formally proves</em> (command center and fleet cannot reach each other). NetBox is both the network's source-of-truth and the baseline that config drift is measured against. The OOB plane is clean network hygiene and a monitoring channel that stays up during an incident. That overlap is the point, and it is why one lab can speak to a networking role and a security role at the same time.
+      <b>Where they meet.</b> The firewall and router enforce a segmentation design that Batfish then <em>formally proves</em> (command center and fleet can't reach each other). NetBox is both the network's source-of-truth and the baseline that config drift is measured against. The OOB plane is clean network hygiene and a monitoring channel that stays up during an incident. That overlap is the point, and it's why one lab can speak to a networking role and a security role at the same time.
     </div>
   </div>
 </section>
@@ -250,7 +250,7 @@
   <div class="wrap">
     <div class="eyebrow">See what's going on</div>
     <h2 class="sec-h">Architecture at a glance</h2>
-    <p class="sec-sub">North-south from the office to the fleet floor. Every zone is a separate subnet, and crossings are mediated by the OPNsense firewall or the OT router's ACLs. The management plane is out-of-band by design.</p>
+    <p class="sec-sub">North-south from the office to the fleet floor. Every zone is its own subnet, and the OPNsense firewall or the OT router's ACLs handle every crossing. The management plane is out-of-band by design.</p>
     <div class="diagram-card">
       <svg viewBox="0 0 980 760" width="100%" role="img" aria-label="Fenrir zone architecture diagram">
         <defs>
@@ -348,7 +348,7 @@
   <div class="wrap">
     <div class="eyebrow">What's inside</div>
     <h2 class="sec-h">Capability areas</h2>
-    <p class="sec-sub">The repository is organized into the areas below. Each is tagged by the lens it speaks to, networking, security, or both.</p>
+    <p class="sec-sub">The repository is organized into the areas below. Each is tagged by the view it speaks to, networking, security, or both.</p>
     <div class="banner">
       <span>⚑</span>
       <div><b>Now published.</b> The full, sanitized writeups are live, so browse them in the Documentation section below, or in the <code>docs/</code> folder of the repository. The capability areas here are the thematic overview.</div>
@@ -367,7 +367,7 @@
 
       <div class="card"><div class="lenspills"><span class="pill net">Net</span><span class="pill sec">Sec</span></div>
         <h4>Firewall &amp; Perimeter</h4>
-        <p>The multi-leg OPNsense policy that mediates every zone crossing north of the fleet.</p>
+        <p>The multi-leg OPNsense policy that handles every zone crossing north of the fleet.</p>
         <div class="inside"><b>Inside</b>Interface map · rule set · north-south policy</div></div>
 
       <div class="card"><div class="lenspills"><span class="pill net">Net</span></div>
@@ -422,7 +422,7 @@
 <!-- ======== SKILLS MATRIX ======== -->
 <section id="skills">
   <div class="wrap">
-    <div class="eyebrow">What it demonstrates</div>
+    <div class="eyebrow">What it shows</div>
     <h2 class="sec-h">One build, two skill sets</h2>
     <p class="sec-sub">Each lab component maps to concrete, job-relevant skills on both sides of the house.</p>
     <table class="matrix">
@@ -497,8 +497,8 @@
       <div>
         <div class="eyebrow">About</div>
         <h2 class="sec-h" style="margin-bottom:18px">Why this lab exists</h2>
-        <p>Fenrir is a hands-on, end-to-end OT and enterprise network built to demonstrate production-grade network engineering and the security practices a critical environment demands, not in slides, but in a lab that routes, filters, monitors, detects, and recovers for real.</p>
-        <p>It is deliberately all-encompassing: the same build stands up to a networking interview and a security interview, because it was designed and operated as both. Every component here is working infrastructure, modeled on a real industrial frac site.</p>
+        <p>Fenrir is a hands-on, end-to-end OT and enterprise network built to show production-grade network engineering and the security practices a critical environment demands, not in slides, but in a lab that routes, filters, monitors, detects, and recovers for real.</p>
+        <p>It's deliberately all-encompassing: the same build stands up to a networking interview and a security interview, because it was designed and operated as both. Every component here's working infrastructure, modeled on a real industrial frac site.</p>
       </div>
       <div class="factbox">
         <div><span>Discipline</span><b>Network eng. × OT security</b></div>

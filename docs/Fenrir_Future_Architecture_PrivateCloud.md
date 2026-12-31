@@ -27,7 +27,7 @@ Everything else is configuration, the real constraint is a dedicated host (the L
 ## One-line summary
 One big **Proxmox** host → **CML** as a VM for the routed multi-site network → cloud workload VMs bridged into CML via external connectors → a self-hosted **Headscale/Netbird** WireGuard mesh for anywhere-access and site-to-site WAN: with Fenrir's security model carried throughout.
 
-## Résumé / skills this demonstrates
+## Résumé / skills this shows
 Data-center virtualization (Proxmox), private cloud / IaaS, multi-site dynamic routing (OSPF / EIGRP / BGP), SD-WAN / site-to-site VPN, self-hosted zero-trust-style remote access (WireGuard/Headscale), infrastructure-as-code and segmentation discipline: i.e. the IT-infrastructure / network-engineering breadth beyond the single-site Fenrir lab.
 
 ## Open decisions (revisit at build time)

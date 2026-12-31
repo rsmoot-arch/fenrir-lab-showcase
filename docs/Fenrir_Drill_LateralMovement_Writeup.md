@@ -9,7 +9,7 @@ Continue the completed kill chain: the attacker has root on **ws** (ENT) from th
 2. **Direct to the target:** `nc -zv 10.55.2.20 22` (Pump Master) → **CONNECTED**; `:502` (Modbus) → timeout.
 
 ## The finding (CRITICAL)
-There is a **direct ENT→OT SSH path**: any ENT host, including a phished workstation, can SSH **straight into the Command Center / Pump Master**, bypassing the DMZ, then run the Drill-6 Modbus attack locally. **The lateral-movement chain collapses to one hop.** Modbus/502 is correctly blocked ENT→CMD, but SSH/22 is wide open, and the Ansible `inventory.ini` says management is supposed to be "scoped to srv2," so this is a gap against the lab's own written design. Severity: **High.**
+There's a **direct ENT→OT SSH path**: any ENT host, including a phished workstation, can SSH **straight into the Command Center / Pump Master**, bypassing the DMZ, then run the Drill-6 Modbus attack locally. **The lateral-movement chain collapses to one hop.** Modbus/502 is correctly blocked ENT→CMD, but SSH/22 is wide open, and the Ansible `inventory.ini` says management is supposed to be "scoped to srv2," so this is a gap against the lab's own written design. Severity: **High.**
 
 Lesson: test, don't trust the diagram. The drill set out to build a multi-hop pivot and instead found there was no wall to climb.
 

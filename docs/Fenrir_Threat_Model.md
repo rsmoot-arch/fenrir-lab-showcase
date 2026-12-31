@@ -2,7 +2,7 @@
 _Date: 2026-12-20. Internal governance doc. Connects what is defended to what is detected, the full rule→ATT&CK cross-map lives in `Fenrir_Detection_Catalog.md`._
 
 ## 1. General
-A threat model names the assets worth protecting, the boundaries an attacker must cross, who the attackers are, and the paths they'd take, then checks each path against a detection. Fenrir uses **STRIDE** for the property lens (Spoofing, Tampering, Repudiation, Info-disclosure, DoS, Elevation), **MITRE ATT&CK** (enterprise) for the IT techniques, and **MITRE ATT&CK for ICS** for the OT techniques.
+A threat model names the assets worth protecting, the boundaries an attacker must cross, who the attackers are, and the paths they'd take, then checks each path against a detection. Fenrir uses **STRIDE** for the property view (Spoofing, Tampering, Repudiation, Info-disclosure, DoS, Elevation), **MITRE ATT&CK** (enterprise) for the IT techniques, and **MITRE ATT&CK for ICS** for the OT techniques.
 
 ## 2. Assets, boundaries & the central insight
 - **Crown-jewel asset:** OT process integrity/availability: unauthorized change to pump/blender setpoints or logic (the overpressure case), and keeping the process safely controllable. Then confidentiality of topology/clean-room data.

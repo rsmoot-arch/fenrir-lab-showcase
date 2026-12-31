@@ -8,7 +8,7 @@ _The end-to-end description of the Fenrir lab, written for Mimir's corpus and fo
 
 **In general:** a cyber-physical range is a self-contained model of a real operational environment, the network, the servers, the control systems, and the tools that run and defend them, built so it can be operated, broken, and fixed without touching production.
 
-**In Fenrir:** a single laptop runs a complete, segmented **IT + OT environment** that simulates a hydraulic-fracturing (frac) operation end to end, enterprise network, DMZ, a command center, and the frac equipment on the wire, plus the systems administration, network engineering, automation, monitoring, and now AI tooling that operate it. It is a working portfolio: it demonstrates network design and segmentation, multi-host Linux administration, infrastructure automation, observability, and locally-run AI ops tooling, with offensive/defensive security drills used to pressure-test the build.
+**In Fenrir:** a single laptop runs a complete, segmented **IT + OT environment** that simulates a hydraulic-fracturing (frac) operation end to end, enterprise network, DMZ, a command center, and the frac equipment on the wire, plus the systems administration, network engineering, automation, monitoring, and now AI tooling that operate it. It's a working portfolio: it shows network design and segmentation, multi-host Linux administration, infrastructure automation, observability, and locally-run AI ops tooling, with offensive/defensive security drills used to pressure-test the build.
 
 **Core facts:** one Dell Latitude 5420 (64 GB RAM, 2 TB SSD) running VMware Workstation + Cisco Modeling Labs (CML); ~9 VMs plus CML's virtual router and switch; five network zones; a Wazuh SIEM; an Ansible control node; and three AI assistants (Mimir, fenrir-mcp, Huginn).
 
@@ -37,7 +37,7 @@ _The end-to-end description of the Fenrir lab, written for Mimir's corpus and fo
 | Transit (OPNsense↔OT-R1) | n/a | `10.50.0.0/30` | n/a | point-to-point |
 | OOB management | n/a | `192.168.56.0/24` | VMnet2 (host-only) | management box |
 
-- **OPNsense** is the IT router/firewall/DNS(Unbound)/DHCP/IDS. It is the gateway `.1` in each IT zone, enforces **zoned default-deny** between all areas, and emails IDS alerts. Its OOB management leg is `192.168.56.2`.
+- **OPNsense** is the IT router/firewall/DNS(Unbound)/DHCP/IDS. It's the gateway `.1` in each IT zone, enforces **zoned default-deny** between all areas, and emails IDS alerts. Its OOB management leg is `192.168.56.2`.
 - **CML** carries the OT side as a classic **router-on-a-stick**: `OT-R1` trunks VLAN 55 (CMD) and VLAN 11 (FLEET) on sub-interfaces (`Gi0/0.55 = 10.55.2.1`, `Gi0/0.11 = 10.1.1.1`) and connects to OPNsense over the transit `/30` (`Gi0/1 = 10.50.0.1`). **OT-R1 ACLs block CMD↔FLEET lateral traffic.** `OT-SW1` is a pure-L2 switch (VLAN 55 on Gi0/1, VLAN 11 on Gi0/2, dot1q trunk Gi0/0 to OT-R1), and it has a management SVI `10.55.2.2` with `no ip routing`.
 - The authoritative, per-interface firewall/ACL ruleset is captured in `Fenrir_Firewall_Reference.md`.
 
@@ -71,7 +71,7 @@ Each host is firewalled to its role (firewalld rich-rules or nftables), runs its
 - **Pump Master** (CMD) is the fleet controller / HMI / C2 and the Modbus **master**, and it reaches the field over **WireGuard** (`10.99.0.x`, UDP 51820), simulating the site radio link.
 - **Pumps host** (`10.1.1.10`) runs 5 containers `pump-50..pump-54` at tunnel addresses `10.1.50.50`–`.54`; each is an engine ECU (CAN bus) + a Modbus controller on port `502`. The PLC logic is `plc.py` (vendor-neutral).
 - **Blender host** (`10.1.1.11`) runs 8 containers: controller `10.1.51.20`, an inner `172.30.0.0/24` network (suction/discharge hidden behind the controller), backside units `10.1.51.23`–`.26` (boost1, boost2, chem, hydration), and the blender HMI `10.1.51.30`. The controller is `frac_device.py`.
-- **The `10.1.50.x` / `10.1.51.x` addresses exist only inside the encrypted tunnels**: they are not host IPs.
+- **The `10.1.50.x` / `10.1.51.x` addresses exist only inside the encrypted tunnels**: they aren't host IPs.
 - **PLC register model (pump unit 50, Modbus/TCP `10.1.50.50:502`):** holding registers `HR_MASTER_HEARTBEAT(0)`, `HR_RUN_CMD(1)`, `HR_RATE_SP(2)`, `HR_PRESS_LIMIT(3)`, `HR_GEAR(4)`, `HR_ESTOP(5)`; input registers for state/rate/discharge/fault. Modbus has **no authentication**, the realism and the risk both live there.
 
 ## 6. Monitoring and observability
@@ -90,7 +90,7 @@ Each host is firewalled to its role (firewalld rich-rules or nftables), runs its
 
 **In Fenrir:**
 - **srv2** is the Ansible control node, and the repo `~/fenrir-lab` is the source of truth (Git).
-- The managed hosts have no dedicated management NICs after the VMware/CML migration, so the inventory uses **in-zone IPs** reached over an **OPNsense-mediated management path, scoped to srv2, SSH-only, logged**, i.e. only srv2 (and the OOB box `192.168.56.1`) may cross zones on SSH, and everyone else, including ws, is blocked.
+- The managed hosts have no dedicated management NICs after the VMware/CML migration, so the inventory uses **in-zone IPs** reached over an **OPNsense-handled management path, scoped to srv2, SSH-only, logged**, i.e. only srv2 (and the OOB box `192.168.56.1`) may cross zones on SSH, and everyone else, including ws, is blocked.
 - Roles/playbooks live under `ansible/`, e.g. the `snmpd` role (SNMPv3 across the fleet; passphrases supplied at runtime via `vars_prompt`, never stored), and `ot-modbus-ids.yml` (deploys the OT Modbus IDS: see §9).
 - Inventory groups: `control_room` (pump-master, frac-master), `fleet` (pumps, blender), `dmz` (srv, siem), `office` (ws); roll-up group `fenrir`.
 

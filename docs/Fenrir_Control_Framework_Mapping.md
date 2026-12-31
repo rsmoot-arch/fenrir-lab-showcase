@@ -2,7 +2,7 @@
 _Date: 2026-12-19 · updated 2026-12-20. Maps the lab's architecture and controls to the OT standards a reviewer expects: ISA/IEC 62443, NIST SP 800-82r3, and NIST CSF 2.0. Includes an honest gap assessment. Internal governance doc._
 
 ## 1. Purpose
-This is the formal home for "which standard says this, and where it is met." It is the OT lingua franca, and naming the frameworks and showing the evidence is how the lab proves it was built to a recognized bar, not by feel.
+This is the formal home for "which standard says this, and where it is met." It's the OT lingua franca, and naming the frameworks and showing the evidence is how the lab proves it was built to a recognized bar, not by feel.
 
 In general terms: **IEC 62443** frames an OT network as zones and conduits with a target security level per zone; **NIST SP 800-82r3** is the OT security guide that tailors the general NIST controls for control systems; **NIST CSF 2.0** is the function-level frame (Govern, Identify, Protect, Detect, Respond, Recover). This doc maps Fenrir to all three.
 

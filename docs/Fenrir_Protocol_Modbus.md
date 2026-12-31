@@ -6,7 +6,7 @@ _Corpus/background doc for Mimir and Huginn. House style: how Modbus works in th
 
 ## 1. What Modbus is (real world)
 
-Modbus is an industrial communication protocol from **1979 (Modicon)**, one of the oldest and still the most widely deployed in OT. It is deliberately simple: a **request/response** protocol between a **master** (client, a PLC, SCADA, or HMI that initiates) and one or more **slaves** (servers, field devices that only respond). A slave never speaks unless asked.
+Modbus is an industrial communication protocol from **1979 (Modicon)**, one of the oldest and still the most widely deployed in OT. It's deliberately simple: a **request/response** protocol between a **master** (client, a PLC, SCADA, or HMI that initiates) and one or more **slaves** (servers, field devices that only respond). A slave never speaks unless asked.
 
 **The data model** is four tables of numbered addresses:
 - **Coils**: single read/write bits (outputs), e.g. a relay on/off. Function codes FC01 (read), FC05 (write one), FC15 (write many).
@@ -20,7 +20,7 @@ Registers are **16-bit, big-endian**; a 32-bit value spans two registers. Each s
 - **Modbus RTU**: serial (RS-485/RS-232), compact binary frames with a CRC. The classic field wiring.
 - **Modbus TCP**: the same PDU wrapped in an **MBAP header** (transaction / protocol / length / unit id) over **TCP port 502**. This is Modbus on an IP network.
 
-**The security reality: there is none built in.** Modbus has **no authentication, no authorization, and no encryption**. Any host that can reach port 502 can read every register and write any holding register or coil. There is no concept of "who" is writing. This isn't a bug to patch: it's the 1979 design, and it's why Modbus security is done *around* the protocol (segmentation, read-only taps, monitoring), not *in* it.
+**The security reality: there's none built in.** Modbus has **no authentication, no authorization, and no encryption**. Any host that can reach port 502 can read every register and write any holding register or coil. There's no concept of "who" is writing. This isn't a bug to patch: it's the 1979 design, and it's why Modbus security is done *around* the protocol (segmentation, read-only taps, monitoring), not *in* it.
 
 ## 2. Modbus in Fenrir
 
@@ -41,7 +41,7 @@ For triage, the key facts a note should rest on: Modbus writes carry **no source
 
 ## 4. OPC-UA: and how it relates to Modbus
 
-**What OPC-UA is (real world).** OPC-UA (Open Platform Communications **Unified Architecture**, IEC 62541) is the modern, vendor-neutral OT/IT communication standard, the successor to classic Windows-only OPC. Where Modbus is a flat list of numbered 16-bit registers with no context, OPC-UA exposes a **browsable, object-oriented address space**: every value is a named *node* carrying its data type, engineering units, timestamp, quality, and relationships to other nodes. It is platform-independent and runs as **`opc.tcp://` binary on TCP 4840** (or over HTTPS). It supports both request/response **and subscriptions** (the server pushes changes to the client), plus pub/sub.
+**What OPC-UA is (real world).** OPC-UA (Open Platform Communications **Unified Architecture**, IEC 62541) is the modern, vendor-neutral OT/IT communication standard, the successor to classic Windows-only OPC. Where Modbus is a flat list of numbered 16-bit registers with no context, OPC-UA exposes a **browsable, object-oriented address space**: every value is a named *node* carrying its data type, engineering units, timestamp, quality, and relationships to other nodes. It's platform-independent and runs as **`opc.tcp://` binary on TCP 4840** (or over HTTPS). It supports both request/response **and subscriptions** (the server pushes changes to the client), plus pub/sub.
 
 **The security difference is the whole point.** Modbus (1979) has *no* authentication, authorization, or encryption. OPC-UA was designed security-first: **X.509 certificates**, user authentication, message **signing and encryption**, and named *SecurityPolicies*. In practice the most common real-world weakness is a server left on **`SecurityPolicy: None` + Anonymous** access, effectively Modbus-grade exposure on a protocol that didn't have to be. That misconfiguration is itself a high-value lab scenario.
 

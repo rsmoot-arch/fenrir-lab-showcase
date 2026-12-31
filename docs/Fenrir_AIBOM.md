@@ -7,7 +7,7 @@ _Date: 12-29-2026. The AI value chain of the lab's agentic stack: every model, S
 > **Rule 8 note:** any version marked _(verify)_ is to be pinned from the live system (command given), not estimated.
 
 ## 1. Purpose
-An AI-BOM is to the AI layer what an SBOM/CBOM is to software and crypto: a standing inventory of what the agents are built on, so a dependency compromise, a model change, or a supply-chain question has a single source of truth. It satisfies the supply-chain expectations of **NIST AI RMF** (Map 4 / Manage 3), the **NIST GenAI Profile** (value-chain / third-party risk), and **ISO/IEC 42001** Annex A (AI system resources & third-party). It is the detail behind risk **AI-4** in `Fenrir_Risk_Register.md`.
+An AI-BOM is to the AI layer what an SBOM/CBOM is to software and crypto: a standing inventory of what the agents are built on, so a dependency compromise, a model change, or a supply-chain question has a single source of truth. It satisfies the supply-chain expectations of **NIST AI RMF** (Map 4 / Manage 3), the **NIST GenAI Profile** (value-chain / third-party risk), and **ISO/IEC 42001** Annex A (AI system resources & third-party). It's the detail behind risk **AI-4** in `Fenrir_Risk_Register.md`.
 
 ## 2. Models
 | Component | Role | Model | Provenance | Where invoked | Sanitize |

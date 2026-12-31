@@ -22,7 +22,7 @@ _A set of capture-and-analyze exercises tied to the lab's real traffic. Each sce
 ## 2. SNMPv3: encrypted vs readable
 - **Goal:** understand why SNMPv3 is safe to run across the OOB plane.
 - **Capture:** on the **monitor** (`ens37`): `sudo tcpdump -i ens37 -w snmp.pcap udp port 161`
-- **Look for:** SNMPv3 packets show the **msgAuthoritativeEngineID**, auth, and **privacy flags** set, but the varbind payload is **encrypted** (the OID values can't be read). Contrast with SNMP v1/v2c (which Fenrir is NOT running), where the community string and all values are cleartext. This is the concrete "why v3" demonstration.
+- **Look for:** SNMPv3 packets show the **msgAuthoritativeEngineID**, auth, and **privacy flags** set, but the varbind payload is **encrypted** (the OID values can't be read). Contrast with SNMP v1/v2c (which Fenrir isn't running), where the community string and all values are cleartext. This is the concrete "why v3" demonstration.
 - **Display filter:** `snmp`
 
 ## 3. ARP spoofing (the MITM drill)

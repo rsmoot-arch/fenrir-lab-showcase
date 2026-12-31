@@ -13,7 +13,7 @@ Three ways to stage a known-CVE local-root drill. Chose **detection against the 
 - `pkexec` is SUID root (`-rwsr-xr-x root root`), normal, the fix is in the code, not the perms.
 
 ## The detection problem + the auditd detour (a real finding)
-PwnKit's cleanest signature is an `execve` of `/usr/bin/pkexec` with an **empty argument vector (argc==0)**, something no legitimate call produces. The natural sensor is auditd. **auditd execve capture would not work on this FC45 host:**
+PwnKit's cleanest signature is an `execve` of `/usr/bin/pkexec` with an **empty argument vector (argc==0)**, something no legitimate call produces. The natural sensor is auditd. **auditd execve capture wouldn't work on this FC45 host:**
 - Tried three rule forms: path+perm (`-F path=/usr/bin/pkexec -F perm=x`), inode watch (`-w /usr/bin/pkexec -p x`), and explicit execve syscall rules (`-S execve -F exe=/usr/bin/pkexec`, b64+b32). All loaded (confirmed in `auditctl -l`), but **none produced SYSCALL/EXECVE records**: `ausearch -k pwnkit` and `ausearch -c pkexec` stayed empty across repeated real pkexec runs.
 - `auditctl -s`: `enabled 1` but `failure 1`, `backlog_limit 64` (tiny): syscall auditing isn't effectively materializing execve events on this host (almost certainly not booted with `audit=1`). Fixable, but parked as a follow-up.
 - **Lesson (systematic-debugging):** confirm the data source actually carries the event *before* building rules on it. Three rule rewrites were wasted motion until `ausearch -c pkexec` proved the execve simply wasn't there.
@@ -24,7 +24,7 @@ PwnKit's cleanest signature is an `execve` of `/usr/bin/pkexec` with an **empty 
 - **100531 (level 12, T1068):** `program_name pkexec` + the documented PwnKit log strings (`variable was not found the /etc/shells`, `contains suspicious content`, `GCONV_PATH`) → the **exploit-attempt alarm**. **Proven via `wazuh-logtest`** with the public PwnKit signature line (`pre-decode program_name=pkexec` → rule 100531, level 12).
 
 ## The honest limitation (patched-box caveat)
-On a patched pkexec a real PwnKit attempt is **near-silent**, the fix rejects the argc==0 call early and emits little to the journal. That's the whole point of the patch, but it means journald detection of a *failed* attempt on a *patched* box is weak. The robust sensor for the raw abnormal execve is **auditd**, exactly what wasn't working here. Follow-ups logged in the to-do:
+On a patched pkexec a real PwnKit attempt is **near-silent**, the fix rejects the argc==0 call early and emits little to the journal. That's the whole point of the patch, but it means journald detection of a *failed* attempt on a *patched* box is weak. The solid sensor for the raw abnormal execve is **auditd**, exactly what wasn't working here. Follow-ups logged in the to-do:
 1. Fix auditd execve capture on ws (boot with `audit=1`, raise `backlog_limit`), then add an auditd-backed rule for the argc==0 pkexec signature: the complete detector.
 2. 100531 as written catches a *vulnerable* host loudly (the SHELL/suspicious-content lines fire at volume during a working exploit), which is the higher-value case: the vulnerable window before a patch lands. The staged (non-firing) `/etc/audit/rules.d/pwnkit.rules` is left in place for when auditd is fixed.
 
